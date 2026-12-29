@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 clip, marks, out = map(Path, sys.argv[1:4]); W = out.with_suffix(""); W.mkdir(parents=True, exist_ok=True)
 SAY = [(r"\bVerify\b", "Verify"), (r"\bMK-(\d+)([a-z]?)", r"M K \1 \2"), (r"\bCNC\b", "C N C")]
-notes = [(int(m[1])*60+float(m[2]), m[3].strip()) for m in re.finditer(r"^(\d+):([\d.]+)\s+NOTE: (.+)$", marks.read_text(encoding="utf8"), re.M)]
+raw = marks.read_text(encoding="utf8")  # recorder files mark spoken lines with "NOTE: "; hand-made ones just list time and text
+notes = [(int(m[1])*60+float(m[2]), m[3].strip()) for m in re.finditer(r"^(\d+):([\d.]+)\s+" + ("NOTE: " if "NOTE: " in raw else "") + r"(.+)$", raw, re.M)]
 pr = lambda k, s="format": json.loads(subprocess.run(["ffprobe","-v","error","-show_entries",f"{s}={k}","-of","json",str(clip)],capture_output=True,text=True).stdout)
 dur = float(pr("duration")["format"]["duration"])
 from kokoro import KPipeline
