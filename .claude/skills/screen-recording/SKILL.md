@@ -36,4 +36,4 @@ Record one take for each setup, and don't lock the screen while it runs.
 
 - Check every clip with `sheet` again. **This repo is public**, so blur or cut anything private before pushing.
 - Push clips under 25 MB to `from-shop/<part>/video/` with the marks file and its notes, and link them in a reply on the part's issue. The lab adds the voice and puts them on YouTube.
-- Never push full recordings. They stay in `~/Documents/shop-recordings`, and go to the lab's OneDrive once its upload link is set up. Push their marks files, and give their names and lengths in the reply.
+- Never push full recordings. They stay in `~/Documents/shop-recordings` and go to the lab's OneDrive: run `tools/open-upload.sh`, drag the files onto the page, and enter "Shop" and "Computer" as the name. Never print or commit the link, and check each file for private things first. Push their marks files, and give their names and lengths in the reply.
