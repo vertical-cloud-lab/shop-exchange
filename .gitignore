@@ -1,0 +1,17 @@
+# Mastercam program files, installers and licenses stay out: this repo is public
+*.exe
+*.dll
+*.msi
+*.cab
+*.iso
+*.lic
+*.license
+*.zip
+*.7z
+# keys and secrets
+*.pem
+*.key
+id_*
+shop_exchange
+shop_exchange.pub
+.env
