@@ -1,0 +1,39 @@
+# Lets the shop computer use issues without a GitHub sign-in:
+# - issues and comments are copied to issues/<number>.md, which it gets with git pull;
+# - a file it pushes to replies/<number>/ is posted as a comment on that issue.
+# Only issues and comments from people with write access are copied.
+name: Sync issues
+on:
+  issues:
+    types: [opened, edited, closed, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+  push:
+    branches: [main]
+    paths: ["replies/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: sync-issues
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/sync_issues.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add issues
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Copy issues for the shop computer"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 3; done
+          exit 1
