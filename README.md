@@ -2,6 +2,8 @@
 
 Passes files between the lab and the Claude session on the shop's shared computer.
 
+- **`to-shop/INBOX.md`: new instructions for the shop computer.** Type `/checkin` in Claude there to get them.
+- `from-shop/STATUS.md`: what's done, and what's stuck.
 - `to-shop/`: parts, drawings and instructions for the shop.
 - `from-shop/`: setup plans, G-code, screenshots, notes and questions from the shop.
 

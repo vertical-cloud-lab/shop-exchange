@@ -1,5 +1,6 @@
 # On the shop computer
 
+- **New instructions from the lab are always in `to-shop/INBOX.md`.** Check it at the start of a session, or when someone types `/checkin` or says "check in". Report back in `from-shop/STATUS.md`.
 - Run `git pull --rebase` before you start and before each push. Commit and push to `main` when a piece of work is done. Never force-push.
 - Write only in `from-shop/<part>/`. Treat `to-shop/` as read-only.
 - Put questions for the lab in `from-shop/<part>/QUESTIONS.md`.
