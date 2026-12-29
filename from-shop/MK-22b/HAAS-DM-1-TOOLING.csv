@@ -1,0 +1,12 @@
+tool,name,type,dia_in,flutes,cut_len_in,shoulder_in,overall_in,corner_r_in,tip_deg,material,holder,holder_gauge_in,tool_gauge_in,rpm,feed_ipm,plunge_ipm,H,D,thru,flood,descr
+5,1/4 SPOT DRILL,,0.25,2,0.0751,0.8,1.5,,120,Carbide,Albrecht Drill Chuck,0,0,1000,5,25,5,5,0,2,
+6,1/2 X 1.25 R0.06 BULL NOSE,,0.5,3,1.25,1.5,3,0.06,,Carbide,Hydraulic Chuck,0,0,3056,18.336,9.168,6,6,0,2,
+7,3/8 X 1 END MILL,,0.375,3,1,1.25,2.5,0,,Carbide,Hydraulic Chuck_Small,0,0,4074,18.0886,9.0443,7,7,0,2,
+8,1/4 X 3/4 END MILL,,0.25,3,0.75,1,2.5,0,,Carbide,BTG050300,0,0,6112,18.336,9.168,8,8,0,2,
+9,1/8 X 1/2 END MILL,,0.125,3,0.5,0.6875,1.5,0,,Carbide,BTG050300,0,0,12224,17.6026,8.8013,9,9,0,2,
+10,1/4 X .5 BALL NOSE,,0.25,2,0.5,0.75,3,0.125,,Carbide,BTG050300,0,0,6111,14.4708,7.2354,10,10,0,2,
+11,1/8 X .25 BALL NOSE,,0.125,2,0.25,0.375,2,0.0625,,Carbide,BTG050300,0,0,12224,48.896,12.224,11,11,0,2,
+12,0.030 X 0.045 BALL NOSE,,0.03,2,0.045,0.045,1,0.015,,Carbide,BTG050300,0,0,15000,2.88,1.44,12,12,0,2,
+13,1/4 X 3/4 45 DEG. CHAMFER MILL,,0.25,2,0.75,1,2.5,0,,Carbide,BTG050300,0,0,15000,30,15,13,13,0,2,
+14,1 X 0.58 INDEXABLE MILL,,1,3,0.58,0.58,4.03,,,Carbide,ZEM100175,0,0,1528,18.336,9.168,14,14,0,2,
+15,"2""  FACE MILL",,2,5,0.5249,0.5249,1.5746,0,,Carbide,BSMC075138,0,0,1069,2.674,1.0696,15,15,0,2,
