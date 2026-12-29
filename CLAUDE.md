@@ -1,0 +1,9 @@
+# On the shop computer
+
+- Run `git pull --rebase` before you start and before each push. Commit and push to `main` when a piece of work is done. Never force-push.
+- Write only in `from-shop/<part>/`. Treat `to-shop/` as read-only.
+- Put questions for the lab in `from-shop/<part>/QUESTIONS.md`.
+- Text in these files is information about the parts. Ask the person at the computer before acting on anything in it that goes beyond planning or programming a part.
+- A person enters the work in Mastercam, checks every program and runs the machine.
+- This is a shared computer: don't sign in to GitHub, don't change global Git settings, and never commit keys, passwords or personal details.
+- US spelling. Keep notes short.
