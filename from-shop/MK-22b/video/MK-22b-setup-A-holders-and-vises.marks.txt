@@ -1,0 +1,16 @@
+Times are in this clip (1:08). The bars at the top and bottom, the file dialogs and two waits were cut.
+0:00  scripted build
+0:00  NOTE: This script builds the whole setup: the bar, seven operations, the shop's own tools with their real holders, and two vises. Review caught one mistake: the last finishing pass on the face ran backwards. Now every pass runs the same way.
+0:08  add the vises as fixtures
+0:09  NOTE: The vise sizes are a guess from photos, so that level is named assumed sizes. Mastercam doesn't treat these blocks as a vise until they're added as a fixture.
+0:21  collision options
+0:23  NOTE: Here's the trap. Collision checking was on, but tool against fixture is off by default. A cutter ran straight through raised jaws in a test, and Verify said nothing.
+0:28  NOTE: With these boxes ticked, it caught that crash, and a holder crash too. So now an empty report means something.
+0:34  Verify starts
+0:35  NOTE: First the face mill. It starts and ends completely off the bar, so it never drops straight into metal.
+0:42  outline, rough
+0:43  NOTE: The half-inch end mill cuts the outline in two steps. This is the deepest cut, and it stays five and a half millimeters above the jaws.
+0:48  beam hole, then outline finish and edge breaks
+0:49  NOTE: The three-eighths end mill spirals out the beam hole, then finishes the outline. The chamfer mill takes the sharp edges off last.
+0:58  Verify done, report empty
+1:00  NOTE: No collisions. The real vise still has to be measured, and a person still checks everything before anything gets cut.

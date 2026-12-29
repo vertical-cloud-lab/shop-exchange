@@ -1,4 +1,4 @@
-MK-22b setup A, 2026-12-29T15:06:52, Mastercam 2026 28.0.8437.0
+MK-22b setup A, 2026-12-29T15:40:32, Mastercam 2026 28.0.8437.0
 units: inch
 PASS  one solid: 1 found
 PASS  part width X: 84 mm, expected 84
@@ -14,11 +14,35 @@ PASS  stock: set
 PASS  stock on the setup plane: set
       stock, read back: size (88.9, 88.9, 40), origin (0, 0, 2), at Top_Center, plane SETUP A PLATE UP (52), shape Rectangle, shown True
 PASS  stock plane: SETUP A PLATE UP
-INFO  library readable from a script: False, 0 tools
-PASS  tool T15: 2 FACE MILL, dia 2 in
-PASS  tool T6: 1/2 X 1.25 R0.06 BULL NOSE, dia 0.5 in
-PASS  tool T7: 3/8 X 1 END MILL, dia 0.375 in
-PASS  tool T13: 1/4 X 3/4 45 DEG. CHAMFER MILL, dia 0.25 in
+PASS  vise fixed jaw: world (-76.2, -94.45, 16) to (76.2, -44.45, 60.225), off by 0 mm, level 120
+PASS  vise moving jaw: world (-76.2, 44.45, 16) to (76.2, 119.45, 60.225), off by 0 mm, level 120
+PASS  vise bed: world (-76.2, -200, 60.225) to (76.2, 200, 105.225), off by 0 mm, level 120
+PASS  vise parallel, fixed side: world (-76.2, -44.45, 38) to (76.2, -41.275, 60.225), off by 0 mm, level 120
+PASS  vise parallel, moving side: world (-76.2, 41.275, 38) to (76.2, 44.45, 60.225), off by 0 mm, level 120
+PASS  vise second, fixed jaw: world (136.2, -94.45, 16) to (288.6, -44.45, 60.225), off by 0 mm, level 120
+PASS  vise second, moving jaw: world (136.2, 44.45, 16) to (288.6, 119.45, 60.225), off by 0 mm, level 120
+PASS  vise second, bed: world (136.2, -200, 60.225) to (288.6, 200, 105.225), off by 0 mm, level 120
+      library: 11 tools with holders
+PASS  T15 in the library: 1 found
+PASS  T15 in the job: 1 found
+PASS  T15 stick-out: 39.9947 mm, library 1.5746 in
+PASS  T15 holder: BSMC075138
+PASS  T15 diameter: 2"  FACE MILL, 2 in
+PASS  T6 in the library: 1 found
+PASS  T6 in the job: 1 found
+PASS  T6 stick-out: 38.1 mm, library 1.5 in
+PASS  T6 holder: Hydraulic Chuck
+PASS  T6 diameter: 1/2 X 1.25 R0.06 BULL NOSE, 0.5 in
+PASS  T7 in the library: 1 found
+PASS  T7 in the job: 1 found
+PASS  T7 stick-out: 33.02 mm, library 1.3 in
+PASS  T7 holder: Hydraulic Chuck_Small
+PASS  T7 diameter: 3/8 X 1 END MILL, 0.375 in
+PASS  T13 in the library: 1 found
+PASS  T13 in the job: 1 found
+PASS  T13 stick-out: 30.48 mm, library 1.2 in
+PASS  T13 holder: BTG050300
+PASS  T13 diameter: 1/4 X 3/4 45 DEG. CHAMFER MILL, 0.25 in
       1 Face, rough tool center, plane axes, mm: (-81.4753, -31.7475, 0.2) to (76.4753, 31.7475, 25)
 PASS  1 Face, rough lowest Z: 0.2 mm, expected 0.2
 PASS  1 Face, rough covers the bar in Y: cutter edge to edge
@@ -50,12 +74,13 @@ PASS  7b Break edge, hole stays shallow: lowest Z -1.3 mm. The real tool's tip m
 PASS  operations: 7 of 7 (hole rough and finish are one)
 
 op 1 | 1 Face, rough | T15 dia 2 | S2000 | feed 30 in/min | depth 0 mm | 109.0943 cycle
-op 2 | 2 Face, finish | T15 dia 2 | S2000 | feed 20 in/min | depth 0 mm | 81.7796 cycle
+op 2 | 2 Face, finish | T15 dia 2 | S2000 | feed 20 in/min | depth 0 mm | 80.0897 cycle
 op 3 | 3 Outline, rough | T6 dia 0.5 | S6100 | feed 55 in/min | depth -10.5 mm | 46.5704 cycle
 op 4 | 4 and 5 Beam hole, rough and finish | T7 dia 0.375 | S8000 | feed 25 in/min | depth -5 mm | 20.1591 cycle
 op 5 | 6 Outline, finish | T7 dia 0.375 | S8000 | feed 45 in/min | depth -10 mm | 27.5894 cycle
 op 6 | 7a Break edge, outline | T13 dia 0.25 | S10000 | feed 20 in/min | depth 0 mm | 44.9018 cycle
 op 8 | 7b Break edge, hole | T13 dia 0.25 | S10000 | feed 20 in/min | depth 0 mm | 9.2063 cycle
+PASS  every pass runs the same way, 2 Face, finish: reverse on last pass False
 PASS  flood coolant, 1 Face, rough: setting COOL_FLOOD
 PASS  flood coolant, 2 Face, finish: setting COOL_FLOOD
 PASS  flood coolant, 3 Outline, rough: setting COOL_FLOOD
@@ -63,6 +88,29 @@ PASS  flood coolant, 4 and 5 Beam hole, rough and finish: setting COOL_FLOOD
 PASS  flood coolant, 6 Outline, finish: setting COOL_FLOOD
 PASS  flood coolant, 7a Break edge, outline: setting COOL_FLOOD
 PASS  flood coolant, 7b Break edge, hole: setting COOL_FLOOD
+
+PASS  tools in the job: 4 of 4
+PASS  holder above the raw bar, 1 Face, rough: nose no lower than Z40.1947, bar top Z2
+PASS  cutter above the jaws, 1 Face, rough: lowest Z0.2, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 1 Face, rough: T15 in BSMC075138, holder length 1.5717
+PASS  holder above the raw bar, 2 Face, finish: nose no lower than Z39.9947, bar top Z2
+PASS  cutter above the jaws, 2 Face, finish: lowest Z0, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 2 Face, finish: T15 in BSMC075138, holder length 1.5717
+PASS  holder above the raw bar, 3 Outline, rough: nose no lower than Z27.6, bar top Z2
+PASS  cutter above the jaws, 3 Outline, rough: lowest Z-10.5, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 3 Outline, rough: T6 in Hydraulic Chuck, holder length 2.75
+PASS  holder above the raw bar, 4 and 5 Beam hole, rough and finish: nose no lower than Z28.02, bar top Z2
+PASS  cutter above the jaws, 4 and 5 Beam hole, rough and finish: lowest Z-5, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 4 and 5 Beam hole, rough and finish: T7 in Hydraulic Chuck_Small, holder length 2.75
+PASS  holder above the raw bar, 6 Outline, finish: nose no lower than Z23.02, bar top Z2
+PASS  cutter above the jaws, 6 Outline, finish: lowest Z-10, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 6 Outline, finish: T7 in Hydraulic Chuck_Small, holder length 2.75
+PASS  holder above the raw bar, 7a Break edge, outline: nose no lower than Z29.18, bar top Z2
+PASS  cutter above the jaws, 7a Break edge, outline: lowest Z-1.3, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 7a Break edge, outline: T13 in BTG050300, holder length 2.9814
+PASS  holder above the raw bar, 7b Break edge, hole: nose no lower than Z29.18, bar top Z2
+PASS  cutter above the jaws, 7b Break edge, hole: lowest Z-1.3, jaw tops Z-16 (assumed vise)
+PASS  holder on the operation, 7b Break edge, hole: T13 in BTG050300, holder length 2.9814
 PASS  toolpath up to date, 1 Face, rough: yes
 PASS  toolpath up to date, 2 Face, finish: yes
 PASS  toolpath up to date, 3 Outline, rough: yes
@@ -70,5 +118,5 @@ PASS  toolpath up to date, 4 and 5 Beam hole, rough and finish: yes
 PASS  toolpath up to date, 6 Outline, finish: yes
 PASS  toolpath up to date, 7a Break edge, outline: yes
 PASS  toolpath up to date, 7b Break edge, hole: yes
-PASS  save job: ~\Documents\shop-exchange-setup\mastercam\runs\20261229-150652\MK-22b-setup-A.mcam
+PASS  save job: ~\Documents\shop-exchange-setup\mastercam\runs\20261229-154032\MK-22b-setup-A.mcam
 RESULT: all checks passed

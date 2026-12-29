@@ -1,7 +1,12 @@
 // MK-22b collimator adapter, setup A (plate side up), Haas DM-1, Mastercam 2026.
 // Builds the job in MK-22b-setup-A.md from the STEP file, then checks it and writes a report.
+// Tools and holders come from the shop's DM-1 library. The vise is built on level 120 from ASSUMED sizes; attach it by hand
+// (Machine Group Setup, Workholding, add from level 120, tick it). In Verify, turn on Collision Checking and, in its options,
+// "Tool vs. Fixture", shank and shoulder: they are off by default, and Verify then misses vise crashes.
 // It never posts G-code. A person must review the job. DO NOT CUT.
 // Results: a new folder under runs\ next to this script, for every run.
+
+#r "C:\Program Files\Mastercam 2026\ToolNetApi.dll"
 
 using System;
 using System.Collections;
@@ -15,13 +20,16 @@ using Mastercam.Curves;
 using Mastercam.Database;
 using Mastercam.Database.Types;
 using Mastercam.GeometryUtility;
+using Mastercam.GeometryUtility.Types;
 using Mastercam.IO;
 using Mastercam.IO.Types;
 using Mastercam.Math;
 using Mastercam.Operations;
 using Mastercam.Operations.Types;
 using Mastercam.Support;
+using Mastercam.Solids;
 using Mastercam.Tools;
+using Tl = Cnc.Tool.Interop;
 
 new SetupA().Run();
 
@@ -37,7 +45,15 @@ public class SetupA
     // ---- the plan, in mm (feeds in in/min, tools in inches as in the library)
     const double Flange = 84.0, CornerR = 4.0, HoleD = 18.0, Bar = 88.9, BarLength = 40.0, FaceStock = 2.0;
     const double FaceMillBody = 2.3642; // in, T15 over its 45 degree inserts; it cuts 2 in at the bottom
-    const int FlangeLevel = 101, BarLevel = 102, HoleLevel = 103;
+    const int FlangeLevel = 101, BarLevel = 102, HoleLevel = 103, ViseLevel = 120;
+
+    // ---- the vise. ASSUMED sizes, a common 6 in machine vise (Kurt DX6 class). The shop must measure the real one.
+    const double JawTop = -16.0;                        // from the plan: 22 mm of the bar is gripped
+    const double JawWidth = 152.4;                 // 6 in; the bed is where the parallels end, 44.2 mm (1.74 in) below the jaw tops
+    const double FixedJaw = 50.0, MovingJaw = 75.0;     // thickness along the clamping direction
+    const double SecondViseGap = 60.0;                  // to the second Kurt on the table (photo Dec 29), a guess from the photo
+    const double BedLength = 400.0, BedHeight = 45.0;
+    const double ParallelHeight = 22.225, ParallelThick = 3.175;   // 7/8 x 1/8 in
 
     string outDir;
     readonly StringBuilder log = new StringBuilder();
@@ -99,7 +115,6 @@ public class SetupA
         Try("machine", () => Check("machine group", MachineDefManager.CreateMachineGroup(ProductType.Mill, Machine),
             MachineDefManager.GetCurrentMachineName()));
         Try("stock", MakeStock);
-        Try("tool library", ReadLibrary);
 
         // geometry on the plate face, world z = 0
         double h = Mm(Flange / 2), b = Mm(Bar / 2);
@@ -114,10 +129,14 @@ public class SetupA
             return new Geometry[] { c };
         });
 
-        Tool t15 = MakeTool(new FaceMillTool(), 15, "2 FACE MILL", 2.0, 0, 5, 0.5249, 0.5249, 1.5746, 0, FaceMillBody);
-        Tool t6 = MakeTool(new EndMillBullnoseTool(), 6, "1/2 X 1.25 R0.06 BULL NOSE", 0.5, 0.06, 3, 1.25, 1.5, 3.0, 0);
-        Tool t7 = MakeTool(new EndMillFlatTool(), 7, "3/8 X 1 END MILL", 0.375, 0, 3, 1.0, 1.25, 2.5, 0);
-        Tool t13 = MakeTool(new ChamferMillTool(), 13, "1/4 X 3/4 45 DEG. CHAMFER MILL", 0.25, 0, 2, 0.75, 1.0, 2.5, 45, 0.03);
+        Try("vise", MakeVise);
+
+        // The shop's own tools, with their holders and stick-outs (in).
+        LoadTools();
+        Tool t15 = ShopTool(15, 2.0, 1.574594, "BSMC075138");
+        Tool t6 = ShopTool(6, 0.5, 1.5, "Hydraulic Chuck");
+        Tool t7 = ShopTool(7, 0.375, 1.3, "Hydraulic Chuck_Small");
+        Tool t13 = ShopTool(13, 0.25, 1.2, "BTG050300");
 
         Try("op 1", () => Face("1 Face, rough", BarLevel, t15, FaceStock, 0, 0.2, 0.9, FacingCutStyle.ZigZag, 2000, 30));
         Try("op 2", () => Face("2 Face, finish", BarLevel, t15, 0.2, 0, 0, 0, FacingCutStyle.OneWay, 2000, 20));
@@ -203,13 +222,98 @@ public class SetupA
             + ", plane " + d.StockPlaneName + " (" + d.StockPlaneID + "), shape " + d.StockShape + ", shown " + d.DisplayStock);
     }
 
-    // Only a report, to learn whether scripts can use the shop's library directly.
-    void ReadLibrary()
+    // Tools come from a copy of the shop's library, so the shared file is never opened by this script.
+    List<Tl.TlAssembly> library;
+    readonly Dictionary<int, double> stickout = new Dictionary<int, double>();   // mm, by tool number
+
+    void LoadTools()
     {
-        Tool[] tools = null;
-        bool ok = SearchManager.GetToolsInExternalFile(ToolLib, ref tools);
-        Log("INFO  library readable from a script: " + ok + ", " + (tools == null ? 0 : tools.Length) + " tools");
-        if (tools != null) foreach (var t in tools) Log("      T" + t.Number + " " + t.Name + ", dia " + F(t.Diameter) + ", metric " + t.IsMetric);
+        var copy = System.IO.Path.Combine(outDir, "dm1-tools.tooldb");
+        System.IO.File.Copy(ToolLib, copy);
+        System.IO.File.SetAttributes(copy, System.IO.FileAttributes.Normal);
+        var lib = Tl.FactoryMethods.CreateIToolLibraryLoader().LoadMillAssemblies(copy);
+        if (lib == null) throw new Exception("tool library did not load");
+        library = lib.Repository.GetAll();
+        Log("      library: " + library.Count + " tools with holders");
+    }
+
+    Tool ShopTool(int number, double dia, double wantStickout, string wantHolder)
+    {
+        var found = library.Where(x => x.ToolNumber == number).ToList();
+        Check("T" + number + " in the library", found.Count == 1, found.Count + " found");
+        if (found.Count == 0) throw new Exception("no T" + number + " in the library");
+        bool canceled = false;
+        int group = GroupManager.GetActiveMachineGroup().ID;
+        if (!Tl.TlServices.GetIToolSystem().AddToMachineGroup(found[0], group, ref canceled, false, true, false, true, false))
+            throw new Exception("T" + number + " was not added to the job");
+        var inJob = Tl.TlServices.GetIToolSystem().GetAssemblies().Where(x => x.ToolNumber == number).ToList();
+        Check("T" + number + " in the job", inJob.Count == 1, inJob.Count + " found");
+        var a = inJob[0];
+        stickout[number] = a.GetToolProjection(true);
+        Check("T" + number + " stick-out", System.Math.Abs(stickout[number] - wantStickout * 25.4) < 0.01, F(stickout[number]) + " mm, library " + F(wantStickout) + " in");
+        Check("T" + number + " holder", a.HasMainHolder() && a.MainHolder.Name == wantHolder, a.HasMainHolder() ? a.MainHolder.Name : "none");
+        var tool = SearchManager.GetTools().FirstOrDefault(x => x.Slot == a.Slot);
+        if (tool == null) throw new Exception("T" + number + " slot " + a.Slot + " not found");
+        double got = tool.IsMetric ? tool.Diameter / 25.4 : tool.Diameter;
+        Check("T" + number + " diameter", System.Math.Abs(got - dia) < 0.0005, tool.Name + ", " + F(got) + " in");
+        return tool;
+    }
+
+    // Vise blocks, in the setup's own axes (mm): X along the jaws, Y across them, Z0 at the finished plate face.
+    void MakeVise()
+    {
+        LevelsManager.SetLevelName(ViseLevel, "VISES, ASSUMED SIZES (6 in, Kurt DX6 class)");
+        double b = Bar / 2, w = JawWidth / 2, under = FaceStock - BarLength, bed = under - ParallelHeight;
+        Block("fixed jaw", -w, w, b, b + FixedJaw, bed, JawTop);
+        Block("moving jaw", -w, w, -b - MovingJaw, -b, bed, JawTop);
+        Block("bed", -w, w, -BedLength / 2, BedLength / 2, bed - BedHeight, bed);
+        Block("parallel, fixed side", -w, w, b - ParallelThick, b, bed, under);
+        Block("parallel, moving side", -w, w, -b, -b + ParallelThick, bed, under);
+        // The second vise, to the right, same height, jaws open around nothing.
+        double x0 = w + SecondViseGap, x1 = x0 + JawWidth;
+        Block("second, fixed jaw", x0, x1, b, b + FixedJaw, bed, JawTop);
+        Block("second, moving jaw", x0, x1, -b - MovingJaw, -b, bed, JawTop);
+        Block("second, bed", x0, x1, -BedLength / 2, BedLength / 2, bed - BedHeight, bed);
+        LevelsManager.SetLevelVisible(ViseLevel, true);
+        LevelsManager.SetMainLevel(BarLevel);
+        ViewManager.CPlane = plane;
+    }
+
+    int measureLevel = 130;
+
+    void Block(string name, double x0, double x1, double y0, double y1, double z0, double z1)
+    {
+        // Setup axes to world: Y and Z change sign.
+        var lo = new Point3D(Mm(x0), Mm(-y1), Mm(-z1));
+        var hi = new Point3D(Mm(x1), Mm(-y0), Mm(-z0));
+        int alone = ++measureLevel;             // the box call measures the whole level, so each block starts on its own
+        LevelsManager.SetMainLevel(alone);
+        var before = new HashSet<int>(SearchManager.GetSolidGeometry().Select(s => s.GetEntityID()));
+        var g = new BlockSolid
+        {
+            Name = "VISE " + name,
+            XWidth = hi.x - lo.x, YWidth = hi.y - lo.y, ZWidth = hi.z - lo.z,
+            BasePoint = new Point3D((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z),
+            XAxisVector = new Point3D(1, 0, 0), YAxisVector = new Point3D(0, 1, 0), ZAxisVector = new Point3D(0, 0, 1)
+        };
+        g.Level = alone;
+        if (!g.Commit()) throw new Exception(name + " not created");
+        var made = SearchManager.GetSolidGeometry().Where(s => !before.Contains(s.GetEntityID())).ToArray();
+        if (made.Length != 1) throw new Exception(name + ": " + made.Length + " new solids");
+
+        // Measure the block that was really made, in world axes.
+        ViewManager.CPlane = SearchManager.GetSystemView(SystemPlaneType.Top);
+        Point3D gl, gh;
+        var extra = GeometryCreationManager.RectangularBoundingBox(new BoundingBoxCommonParams { CreateCenterPoint = true },
+            new BoundingBoxRectangularParams(), new Geometry[] { made[0] }, out gl, out gh);
+        if (extra != null) foreach (var x in extra) x.Delete();
+        made[0].Retrieve(); made[0].Selected = false; made[0].Level = ViseLevel; made[0].Commit(); made[0].Retrieve();
+        var still = SearchManager.GetSolidGeometry().Where(s => s.Selected).ToArray();
+        foreach (var s in still) { s.Selected = false; s.Commit(); }
+        if (still.Length > 0) Log("      cleared " + still.Length + " selected solid(s)");
+        LevelsManager.SetLevelVisible(ViseLevel, false);   // hidden while the next block is measured
+        double off = new[] { gl.x - lo.x, gl.y - lo.y, gl.z - lo.z, gh.x - hi.x, gh.y - hi.y, gh.z - hi.z }.Max(v => System.Math.Abs(v));
+        Check("vise " + name, off < Mm(0.01) && made[0].Level == ViseLevel, "world " + P(gl) + " to " + P(gh) + ", off by " + F(off / k) + " mm, level " + made[0].Level);
     }
 
     Geometry[] OnLevel(int level, string name, Func<Geometry[]> make)
@@ -240,22 +344,6 @@ public class SetupA
         };
         foreach (var e in g) if (!e.Commit()) throw new Exception("outline not created");
         return g.ToArray();
-    }
-
-    // Sizes are the ones in the shop's _HAAS DM-1 TOOLING library. Holders are not modeled.
-    Tool MakeTool(Tool t, int number, string name, double dia, double cornerR, int flutes, double flute, double shoulder, double length, double taper, double tip = 0)
-    {
-        t.IsMetric = false;
-        t.Number = number; t.LengthOffset = number; t.DiameterOffset = number;
-        t.Name = name;
-        t.Diameter = dia; t.CornerRadius = cornerR; t.ShankDia = dia;
-        t.Flutes = (short)flutes;
-        t.FluteLength = flute; t.ShoulderLength = shoulder; t.Length = length;
-        if (taper > 0) t.TipAngle = taper;
-        if (tip > 0) t.MillToolAttributes.TipDia = tip;
-        t.Coolant = CoolantMode.COOL_FLOOD;
-        Check("tool T" + number, t.Commit(), name + ", dia " + F(t.Diameter) + (t.IsMetric ? " mm" : " in"));
-        return t;
     }
 
     void Common(Operation op, string name, Tool tool, double top, double depth, int rpm, double ipm)
@@ -298,6 +386,8 @@ public class SetupA
         op.CutParams.CutStyle = style;
         op.CutParams.MaxStepover = Mm(30);
         op.CutParams.ClimbCut = true;
+        // Finishing passes all run the same way, so the face stays flat. Mastercam's default turns the last one around.
+        if (style == FacingCutStyle.OneWay) op.CutParams.ReverseDirectionOnLastPass = false;
         op.CutParams.AutoAngle = false;
         op.CutParams.RoughingAngle = 0;
         // Mastercam measures this to the cutter's far edge. The whole body must clear the bar by 2 mm.
@@ -453,7 +543,13 @@ public class SetupA
                 + " | S" + op.SpindleSpeed + " | feed " + F(op.FeedRate / 25.4 / k) + " in/min | depth " + F(op.Linking.Depth / k) + " mm | "
                 + F(op.CalcCycleTime()) + " cycle");
 
+        foreach (var f in ops.OfType<FacingOperation>().Where(o => o.CutParams.CutStyle == FacingCutStyle.OneWay))
+            Check("every pass runs the same way, " + f.Name, !f.CutParams.ReverseDirectionOnLastPass, "reverse on last pass " + f.CutParams.ReverseDirectionOnLastPass);
         foreach (var op in ops) Check("flood coolant, " + op.Name, op.Coolant.OperationCoolant == CoolantMode.COOL_FLOOD, "setting " + op.Coolant.OperationCoolant);
+
+        Log("");
+        Check("tools in the job", Tl.TlServices.GetIToolSystem().GetAssemblies().Count == 4, Tl.TlServices.GetIToolSystem().GetAssemblies().Count + " of 4");
+        foreach (var op in ops) Try("clearance, " + op.Name, () => Clearance(op));
 
         GraphicsManager.ToolpathDisplayOn = true;
         foreach (var view in new[] { "plan", "iso" })
@@ -492,6 +588,20 @@ public class SetupA
         });
         SelectionManager.UnselectAllGeometry();
         foreach (var o in ops) Check("toolpath up to date, " + o.Name, !o.Dirty, o.Dirty ? "needs regenerating" : "yes");
+    }
+
+    // The holder's nose is one stick-out above the tool tip. If it never comes down to the raw bar's top,
+    // it cannot touch the bar, the part or the vise, which are all below that.
+    void Clearance(Operation op)
+    {
+        double low = OperationsManager.GetOperationExtents(op.GetOperationID()).TPlaneMin.z / k;
+        double nose = low + stickout[op.OperationTool.Number];
+        Check("holder above the raw bar, " + op.Name, nose - FaceStock > 5, "nose no lower than Z" + F(nose) + ", bar top Z" + F(FaceStock));
+        Check("cutter above the jaws, " + op.Name, low - JawTop > 5, "lowest Z" + F(low) + ", jaw tops Z" + F(JawTop) + " (assumed vise)");
+        // ToolHolder.GetMillHolderFromOperation returns the last tool's holder for every operation, so ask the job's tool list.
+        var a = Tl.TlServices.GetIToolSystem().GetAssemblies().Single(x => x.Slot == op.OperationTool.Slot);
+        Check("holder on the operation, " + op.Name, a.ToolNumber == op.OperationTool.Number && a.HasMainHolder() && a.GetTotalHolderLength() > 0,
+            "T" + a.ToolNumber + " in " + (a.HasMainHolder() ? a.MainHolder.Name : "no holder") + ", holder length " + F(a.GetTotalHolderLength()));
     }
 
     static void Dump(StringBuilder s, object o, string path, int depth)
