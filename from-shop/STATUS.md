@@ -4,4 +4,4 @@ One line per item in `to-shop/INBOX.md`: open, working, done or blocked, with th
 
 | Item | Status | Date | Notes |
 |---|---|---|---|
-| 1 | open | | |
+| 1 | working | 2026-12-29 | Review read. [Plan](MK-22b/MK-22b-setup-A.md) now has an FSWizard check of the speeds and feeds. Not entered in Mastercam yet. Waiting on Michael: which side goes first. |

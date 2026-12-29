@@ -56,6 +56,19 @@ These are starting values, not proven on this machine. They assume short tools a
 | T7 | 4074 | 18.1 | Safe for the outline. For the hole, scale the feed down with the rpm. |
 | T13 | 15000 | 30 | |
 
+### FSWizard check (app.fswizard.com, Dec 29)
+
+6061-T6, uncoated carbide, 15,000 rpm limit. Stickout was assumed: T6 1.75 in., T7 1.5 in., T15 2.5 in. Measure the real tools.
+
+| Cut | Depth x width (in.) | FSWizard rpm | FSWizard feed (in/min) | This plan |
+|---|---|---|---|---|
+| T15 face, rough | 0.035 x 1.6 | 3763 | 250 | 2000 / 30 |
+| T6 outline, rough | 0.207 x 0.087 | 10385 | 179 | 6100 / 55 |
+| T7 outline, finish | 0.394 x 0.010 | 13847 | 176 | 8000 / 45 |
+| T7 beam hole, rough | 0.039 x 0.375 (as a slot) | 11077 | 113 at the edge, about 51 at the tool center | 8000 / 25 at the center |
+
+Keep this plan's values for the first cut. FSWizard's are full-production numbers for a rigid setup, so treat them as room to speed up, not a target. T15's assumes inserts made for aluminum.
+
 ## Tools that are missing
 
 Nothing is missing for this setup. For later:
@@ -85,3 +98,5 @@ The four M4 holes are worth adding to this setup once measured, since the plate 
 - It will hold the part by the 8 mm flange only, while removing about 28 mm of bar around the sleeve. Plan soft jaws or another way to hold it before cutting setup A.
 - The Ø18 hole and the outline come from the same zero, so either can locate the collimator bore.
 - Don't run `MK-22b_A.ngc` from digital-alloy-lab. It was posted for LinuxCNC in mm, with different tool numbers.
+- **Which side goes first is still open.** The lab's review (`to-shop/MK-22b/REVIEW-setup-A.md`) also suggests sleeve side first with a bar about 55 mm long. This plan only covers plate side first. Michael decides before posting.
+- The 33 mm deep collimator bore needs a longer square end mill or a boring head. T7 is too short, and T6 leaves a 1.5 mm fillet at the bottom.
