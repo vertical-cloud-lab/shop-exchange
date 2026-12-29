@@ -1,0 +1,9 @@
+Voice-over notes, timed to MK-22b-setup-A-zero-on-raw-top.mp4 (1:28)
+
+0:00.0  Michael found a real problem in the first version. The work zero sat on the finished face, which doesn't exist until it's cut, so nobody could probe it.
+0:09.0  Now Z zero is the top of the raw bar, which the shop's probe can touch. Every depth is measured down from there.
+0:17.5  The finished face is 108 thousandths below the top. That's two passes of 50, like Michael suggested, then 8 to finish.
+0:30.0  If the bar is cut a little short, the cutter ends up closer to the jaws. So the script also checks the shortest bar we'd accept. That still leaves about four millimeters.
+0:44.0  The collision report is empty. That only counts if the check can fail.
+0:54.0  So here the jaws are raised on purpose, and Verify reports six collisions.
+1:11.0  And here the holder is driven into the bar. The report names the holder too. The vise sizes are still guesses, so the real ones have to be measured before anything gets cut.
