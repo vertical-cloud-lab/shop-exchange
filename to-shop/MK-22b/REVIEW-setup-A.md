@@ -1,5 +1,7 @@
 # Review of MK-22b setup A (Dec 29)
 
+> **Dec 30: this review was of the old slotted part.** The redrawn part is in `MK-22b.pdf` and `MK-22b.step`, and `shop-notes.md` answers most of what follows.
+
 **Good to enter in Mastercam and simulate. Still don't cut.** The stock, zero, depths, vise clearance, speeds and chip loads were recalculated and are consistent. Michael should check them against what the shop normally runs.
 
 ## Decide before posting: which side goes first
