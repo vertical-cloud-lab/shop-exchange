@@ -1,3 +1,6 @@
+CORRECTION, Dec 31: don't publish this clip. Verify had the bar one facing depth too low, so the facing passes cut air here.
+The fixed run is MK-22b-setup-A-bar-position-fixed.mp4.
+
 Voice-over notes, timed to MK-22b-setup-A-one-facing-pass.mp4
 
 0:00.0  Michael didn't want to waste an eighth of an inch off the top of the bar. So the face now comes off in one pass of 38 thousandths, and then 10 to finish.

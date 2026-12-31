@@ -9,6 +9,6 @@ var last = new System.IO.DirectoryInfo(runs).GetDirectories().Where(d => d.GetFi
 var dir = System.IO.Path.Combine(runs, DateTime.Now.ToString("yyyyMMdd-HHmmss") + last.Name.Substring(15) + "-with-vises");
 System.IO.Directory.CreateDirectory(dir);
 int ops = SearchManager.GetOperations().Length, solids = SearchManager.GetSolidGeometry().Length;
-bool ours = ops > 0 && solids == 9;                 // the part and eight vise blocks
+bool ours = ops > 0 && solids >= 9;                 // the part and its vise blocks
 bool ok = ours && FileManager.SaveAs(System.IO.Path.Combine(dir, last.GetFiles("*-setup.mcam")[0].Name), false);
 System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "log.txt"), ops + " operations, " + solids + " solids\r\nRESULT: " + (ok ? "saved" : "NOT saved"));

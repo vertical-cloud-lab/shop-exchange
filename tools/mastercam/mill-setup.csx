@@ -1,7 +1,8 @@
 #r "C:\Program Files\Mastercam 2026\ToolNetApi.dll"
 // Shared code for scripted mill setups in Mastercam 2026. build.sh joins this file and a part's script into one,
 // because the NET-Script Editor doesn't accept #load. Sizes are in mm (write 0.05 * In for inches),
-// feeds in in/min, tool sizes in inches. X0 Y0 is the bar's center. Z0 is the TOP OF THE RAW BAR, because it can be probed.
+// feeds in in/min, tool sizes in inches. X0 Y0 is the bar's center. Z0 is a surface that can be probed
+// before the first cut: the TOP OF THE RAW BAR (RawTop = 0), or the PARALLELS under the part (RawTop = BarZ).
 // It never posts G-code. A person must review the job. DO NOT CUT.
 
 using System;
@@ -37,16 +38,24 @@ public abstract class MillSetup
     protected const double In = 25.4;
     protected double ZeroX, ZeroY, FaceZ;               // the bar's center, and the finished upper face, in the part's own axes
     protected double PartX, PartY, PartHeight;          // the solid's size, checked against the STEP file
+    double gripY;
+    protected double GripY { get { return gripY > 0 ? gripY : BarY; } set { gripY = value; } }     // width between the jaws, if not the bar's
     protected double BarX, BarY, BarZ, BarMin;          // raw bar as sawn, and the shortest one that may be used
     protected double FaceStock;                         // faced off the raw top
-    protected double Top { get { return -FaceStock; } } // the finished upper face, in setup Z
-    protected double Grip, ParallelHeight = 22.225;     // how much of the bar is between the jaws; parallels stand on the vise bed
-    double JawTop { get { return Grip - BarZ + (Crash == "jaws" ? 11 : 0); } }
+    protected double RawTop = 0;                        // the raw top, in setup Z: 0, or BarZ if Z0 is on the parallels
+    protected double Top { get { return RawTop - FaceStock; } } // the finished upper face, in setup Z
+    protected double ParallelHeight = 0.875 * In;       // parallels stand on the vise bed
+    protected double JawClearance = 3;                  // least height of any cutter above the jaws
+    protected double Grip { get { return JawHeight - ParallelHeight; } }                   // how much of the bar is between the jaws
+    double JawTop { get { return RawTop - BarZ + Grip + (Crash == "jaws" ? 11 : 0); } }
+    protected Action<string> StockStl = null;                // writes the stock as an STL, if it isn't a plain bar
     protected int WantOperations;                          // how many operations the setup should end up with
     string Crash = "";                                  // "jaws" or "holder": a deliberate crash, to prove Verify reports it
 
-    // ---- the vises: ASSUMED sizes, two 6 in Kurt DX6 class vises side by side. Measure the real ones.
-    protected double JawWidth = 152.4, FixedJaw = 50.0, MovingJaw = 75.0, BedLength = 400.0, BedHeight = 45.0, ParallelThick = 3.175, SecondViseGap = 60.0;
+    // ---- the vises: two Kurt 3610V (6 in. reverse), identified from photos and the shop's 6 x 15 in. Sizes from Kurt's drawing.
+    // The FIXED jaw is at the front, by the screw. The gap was measured in the shop. The jaws' old cuts aren't modeled.
+    protected double JawWidth = 6.0 * In, JawHeight = 1.735 * In, JawPlate = 0.725 * In, BlockHeight = 1.485 * In, FixedBlock = 2.75 * In, MovingBlock = 4.5 * In,
+        BedLength = 15.073 * In, BedHeight = 3.187 * In, BedFront = 0.12 * In, ParallelThick = 3.175, SecondViseGap = 2.75 * In;
 
     protected string ToolLib = @"N:\Shared Mastercam 2026\mill\Tools\_HAAS DM-1 TOOLING.tooldb";
     protected string Machine = @"N:\Shared Mastercam 2026\CNC_MACHINES\GENERIC HAAS 3X MILL.mcam-mmd";
@@ -71,7 +80,7 @@ public abstract class MillSetup
     protected Point3D W(double x, double y, double z)
     {
         double s = Flip ? -1 : 1;
-        return new Point3D(Mm(ZeroX + x), Mm(ZeroY + s * y), Mm(FaceZ + s * (z + FaceStock)));
+        return new Point3D(Mm(ZeroX + x), Mm(ZeroY + s * y), Mm(FaceZ + s * (z - Top)));
     }
 
     protected void Log(string s) { log.AppendLine(s); System.IO.File.WriteAllText(System.IO.Path.Combine(outDir, "log.txt"), log.ToString()); }
@@ -93,14 +102,38 @@ public abstract class MillSetup
         if (!System.IO.File.Exists(source)) { DialogManager.Error("File not found: " + source, "Setup script"); return; }
         if (!FileManager.New(true)) return;             // asks to save whatever was open; Cancel stops here
         outDir = System.IO.Path.Combine(docs, "shop-exchange-setup", "mastercam", "runs",
-            DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Part + (Crash == "" ? "" : "-CRASH-TEST"));
+            DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Part + "-" + Setup.Substring(0, 1) + (Crash == "" ? "" : "-CRASH-TEST"));
         System.IO.Directory.CreateDirectory(outDir);
         step = System.IO.Path.Combine(outDir, Part + ".step");
         System.IO.File.Copy(source, step);
         Log(Part + " setup " + Setup + ", " + DateTime.Now.ToString("s") + ", " + FileManager.MastercamExeProductVersionName() + (Crash == "" ? "" : ", CRASH TEST: " + Crash));
 
-        try { Build(); }
+        bool built = false;
+        try { Build(); built = true; }
         catch (Exception e) { failed++; Log("STOPPED: " + e); }
+        if (waitFor == null) { End(built); return; }
+        // Dynamic Mill calculates in the background, and Mastercam only hands the result over once this script has returned.
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        timer = new System.Windows.Forms.Timer { Interval = 300 };
+        timer.Tick += (s, a) =>
+        {
+            bool ready = false;
+            try { ready = System.Math.Abs(Extents(waitFor).TPlaneMin.z) < 1e6 && !SearchManager.GetOperation(waitFor.GetOperationID()).Dirty; } catch { }
+            if (!ready && clock.Elapsed.TotalSeconds < 40) return;
+            timer.Stop();
+            Try("background toolpath", () => whenReady(clock.Elapsed.TotalSeconds));
+            End(built);
+        };
+        timer.Start();
+    }
+
+    static System.Windows.Forms.Timer timer;
+    Operation waitFor;
+    Action<double> whenReady;
+
+    void End(bool built)
+    {
+        if (built) { OperationsManager.RefreshOperationsManager(true); Try("report", Report); }
         if (Crash == "") Try("save", () =>
         {
             var file = System.IO.Path.Combine(outDir, Part + "-setup.mcam");
@@ -119,12 +152,10 @@ public abstract class MillSetup
         MakePlane();
         Try("machine", () => Check("machine group", MachineDefManager.CreateMachineGroup(ProductType.Mill, Machine), MachineDefManager.GetCurrentMachineName()));
         Try("stock", MakeStock);
-        OnLevel(BarLevel, "bar outline", () => Rectangle(BarX / 2, BarY / 2, 0));
+        OnLevel(BarLevel, "bar outline", () => Rectangle(BarX / 2, BarY / 2, 0, RawTop));
         Try("vise", MakeVise);
         LoadTools();
         Cut();
-        OperationsManager.RefreshOperationsManager(true);
-        Try("report", Report);
     }
 
     // The STEP file must be the part the setup was written for.
@@ -156,22 +187,24 @@ public abstract class MillSetup
     // Toolpaths select curves made from the part's own edges on the finished face, not redrawn ones.
     bool At(double got, double want) { return System.Math.Abs(got / k - want) < 0.02; }
 
-    protected void OutlineEdges(int level, string name, double hx, double hy, double r)
+    protected void OutlineEdges(int level, string name, double hx, double hy, double r, double z = double.NaN)
     {
-        Func<Point3D, bool> rim = p => At(p.z, FaceZ) && (At(System.Math.Abs(p.x / k - ZeroX) * k, hx) || At(System.Math.Abs(p.y / k - ZeroY) * k, hy));
+        if (double.IsNaN(z)) z = FaceZ;                     // z is in the part's own axes
+        Func<Point3D, bool> rim = p => At(p.z, z) && (At(System.Math.Abs(p.x / k - ZeroX) * k, hx) || At(System.Math.Abs(p.y / k - ZeroY) * k, hy));
         var found = partEdges.OfType<LineGeometry>().Where(l => rim(l.Data.Point1) && rim(l.Data.Point2)).Cast<Geometry>()
-            .Concat(partEdges.OfType<ArcGeometry>().Where(a => At(a.Data.Radius, r) && At(a.Data.CenterPoint.z, FaceZ)
+            .Concat(partEdges.OfType<ArcGeometry>().Where(a => At(a.Data.Radius, r) && At(a.Data.CenterPoint.z, z)
                 && At(System.Math.Abs(a.Data.CenterPoint.x / k - ZeroX) * k, hx - r) && At(System.Math.Abs(a.Data.CenterPoint.y / k - ZeroY) * k, hy - r))).ToArray();
         Check(name + " from the part's edges", found.Length == 8, found.Length + " edges, 4 sides and 4 corners");
         ToLevel(level, name, found);
     }
 
-    protected ArcGeometry HoleEdge(int level, string name, double x, double y, double dia)
+    protected ArcGeometry HoleEdge(int level, string name, double x, double y, double dia, double z = double.NaN)
     {
+        if (double.IsNaN(z)) z = FaceZ;
         var w = W(x, y, Top);
         var found = partEdges.OfType<ArcGeometry>().Where(a => At(a.Data.Radius, dia / 2) && At(a.Data.CenterPoint.x, w.x / k)
-            && At(a.Data.CenterPoint.y, w.y / k) && At(a.Data.CenterPoint.z, FaceZ)).ToArray();
-        Check(name + " from the part's edge", found.Length == 1, found.Length + " edge(s) of dia " + F(dia) + " on the finished face at X" + F(x) + " Y" + F(y));
+            && At(a.Data.CenterPoint.y, w.y / k) && At(a.Data.CenterPoint.z, z)).ToArray();
+        Check(name + " from the part's edge", found.Length == 1, found.Length + " edge(s) of dia " + F(dia) + " at the part's Z" + F(z) + ", X" + F(x) + " Y" + F(y));
         if (found.Length == 0) throw new Exception("no such hole: " + name);
         ToLevel(level, name, found);
         return found[0];
@@ -206,29 +239,37 @@ public abstract class MillSetup
         if (saved == null) throw new Exception("plane not found after it was created");
         plane = saved;
         Check("plane Z points out of the upper face", plane.ViewMatrix.Row3.z * s > 0.999, F(plane.ViewMatrix.Row3.z));
-        // Z0 must be a surface that exists before the first cut: the raw top, FaceStock above the finished face.
+        // Z0 must be a surface that exists before the first cut: the raw top, or the parallels.
         offset = ViewManager.ConvertToViewCoordinates(plane.ViewOrigin, plane);
         var face = Shift(ViewManager.ConvertToViewCoordinates(new Point3D(Mm(ZeroX), Mm(ZeroY), Mm(FaceZ)), plane));
-        Near("finished face below the probed Z0", face.z, Mm(Top), Mm(0.001));
+        Near("finished face, from the probed Z0", face.z, Mm(Top), Mm(0.001));
         Check("X0 Y0 is the bar's center", System.Math.Abs(face.x) < Mm(0.001) && System.Math.Abs(face.y) < Mm(0.001), P(face));
         ViewManager.WorkCoordinateSystem = plane; ViewManager.CPlane = plane; ViewManager.TPlane = plane;
     }
 
     void MakeStock()
     {
-        var a = W(-BarX / 2, -BarY / 2, -BarZ); var b = W(BarX / 2, BarY / 2, 0);
+        var a = W(-BarX / 2, -BarY / 2, RawTop - BarZ); var b = W(BarX / 2, BarY / 2, RawTop);
         Check("stock", MillStock.SetToTwoPoints(new Point3D(a.x, System.Math.Min(a.y, b.y), System.Math.Min(a.z, b.z)),
             new Point3D(b.x, System.Math.Max(a.y, b.y), System.Math.Max(a.z, b.z))), "set");
         // Tie the stock to the setup plane, or Verify puts it on the wrong side of a flipped part.
         var d = MillStock.GetStockData();
         d.StockPlaneID = plane.ViewID; d.StockPlaneName = plane.ViewName;
         d.StockOriginLocation = StockOriginPosition.Top_Center;
-        d.StockOrigin = new Point3D(0, 0, 0);
+        // The stock origin leaves out the plane's own origin too. Without it the bar sat FaceStock too low and facing cut air.
+        // (An STL stock is already in the part's axes.)
+        d.StockOrigin = StockStl != null ? new Point3D(0, 0, Mm(RawTop)) : new Point3D(offset.x, offset.y, offset.z + Mm(RawTop));
         d.StockSize = new Point3D(Mm(BarX), Mm(BarY), Mm(BarZ));
         d.DisplayStock = true;
+        if (StockStl != null)
+        {
+            d.StlFilename = System.IO.Path.Combine(outDir, "stock.stl");
+            StockStl(d.StlFilename);
+            d.StockShape = StockShapes.StlFile;
+        }
         Check("stock on the setup plane", MillStock.SetStockData(d), "set");
         d = MillStock.GetStockData();
-        Check("stock plane", d.StockPlaneName == plane.ViewName, d.StockPlaneName + ", size " + P(d.StockSize) + ", origin " + P(d.StockOrigin));
+        Check("stock plane", d.StockPlaneName == plane.ViewName, d.StockPlaneName + ", " + d.StockShape + ", size " + P(d.StockSize) + ", origin " + P(d.StockOrigin));
     }
 
     // Tools come from a copy of the shop's library, so the shared file is never opened by this script.
@@ -266,18 +307,21 @@ public abstract class MillSetup
     // Blocks in the setup's own axes: X along the jaws, Y across them.
     void MakeVise()
     {
-        LevelsManager.SetLevelName(ViseLevel, "VISES, ASSUMED SIZES (6 in, Kurt DX6 class)");
-        double b = BarY / 2, w = JawWidth / 2, under = -BarZ, bed = under - ParallelHeight;
+        LevelsManager.SetLevelName(ViseLevel, "VISES, Kurt 3610V, two");
+        double b = GripY / 2, w = JawWidth / 2, under = RawTop - BarZ, bed = under - ParallelHeight;
         Check("bar is gripped", JawTop - under > 3, F(JawTop - under) + " mm of the bar is between the jaws");
-        Block("fixed jaw", -w, w, b, b + FixedJaw, bed, JawTop);
-        Block("moving jaw", -w, w, -b - MovingJaw, -b, bed, JawTop);
-        Block("bed", -w, w, -BedLength / 2, BedLength / 2, bed - BedHeight, bed);
-        Block("parallel, fixed side", -w, w, b - ParallelThick, b, bed, under);
-        Block("parallel, moving side", -w, w, -b, -b + ParallelThick, bed, under);
-        double x0 = w + SecondViseGap, x1 = x0 + JawWidth;
-        Block("second, fixed jaw", x0, x1, b, b + FixedJaw, bed, JawTop);
-        Block("second, moving jaw", x0, x1, -b - MovingJaw, -b, bed, JawTop);
-        Block("second, bed", x0, x1, -BedLength / 2, BedLength / 2, bed - BedHeight, bed);
+        double x1 = w + SecondViseGap, x2 = x1 + JawWidth;
+        foreach (var v in new[] { new { n = "", l = -w, r = w }, new { n = "second, ", l = x1, r = x2 } })
+        {
+            double front = -b - JawPlate - FixedBlock, blocks = JawTop - (JawHeight - BlockHeight);
+            Block(v.n + "fixed jaw", v.l, v.r, -b - JawPlate, -b, bed, JawTop);
+            Block(v.n + "fixed block", v.l, v.r, front, -b - JawPlate, bed, blocks);
+            Block(v.n + "moving jaw", v.l, v.r, b, b + JawPlate, bed, JawTop);
+            Block(v.n + "moving block", v.l, v.r, b + JawPlate, b + JawPlate + MovingBlock, bed, blocks);
+            Block(v.n + "bed", v.l, v.r, front - BedFront, front - BedFront + BedLength, bed - BedHeight, bed);
+        }
+        Block("parallel, fixed side", -w, w, -b, -b + ParallelThick, bed, under);
+        Block("parallel, moving side", -w, w, b - ParallelThick, b, bed, under);
         LevelsManager.SetLevelVisible(ViseLevel, true);
         LevelsManager.SetMainLevel(BarLevel);
         ViewManager.CPlane = plane;
@@ -332,15 +376,15 @@ public abstract class MillSetup
     }
 
     // Lines and three-point arcs. CreateRectangleWithFillets leaves the sharp corners in, which breaks the chain.
-    protected IEnumerable<Geometry> Rectangle(double hx, double hy, double r)
+    protected IEnumerable<Geometry> Rectangle(double hx, double hy, double r, double z = 0)
     {
         double ix = hx - r, iy = hy - r, m = r * System.Math.Sqrt(0.5);
-        yield return new LineGeometry(W(-ix, -hy, 0), W(ix, -hy, 0));
-        yield return new LineGeometry(W(hx, -iy, 0), W(hx, iy, 0));
-        yield return new LineGeometry(W(ix, hy, 0), W(-ix, hy, 0));
-        yield return new LineGeometry(W(-hx, iy, 0), W(-hx, -iy, 0));
+        yield return new LineGeometry(W(-ix, -hy, z), W(ix, -hy, z));
+        yield return new LineGeometry(W(hx, -iy, z), W(hx, iy, z));
+        yield return new LineGeometry(W(ix, hy, z), W(-ix, hy, z));
+        yield return new LineGeometry(W(-hx, iy, z), W(-hx, -iy, z));
         if (r > 0) foreach (var q in new[] { new[] { 1, -1 }, new[] { 1, 1 }, new[] { -1, 1 }, new[] { -1, -1 } })
-            yield return new ArcGeometry(W(q[0] * ix, q[1] * hy, 0), W(q[0] * (ix + m), q[1] * (iy + m), 0), W(q[0] * hx, q[1] * iy, 0));
+            yield return new ArcGeometry(W(q[0] * ix, q[1] * hy, z), W(q[0] * (ix + m), q[1] * (iy + m), z), W(q[0] * hx, q[1] * iy, z));
     }
 
     Chain[] Chains(int level, ChainDirectionType dir)
@@ -364,9 +408,9 @@ public abstract class MillSetup
         op.LengthOffset = tool.Number; op.DiameterOffset = tool.Number;
         op.Coolant.OperationCoolant = CoolantMode.COOL_FLOOD;   // the tool's own setting is not passed on
         var l = op.Linking;
-        l.ClearanceOn = true; l.ClearanceIncremental = false; l.Clearance = Mm(1.0 * In);
-        l.RetractOn = true; l.RetractIncremental = false; l.Retract = Mm(0.5 * In);
-        l.FeedPlaneIncremental = false; l.FeedPlane = Mm(0.2 * In);
+        l.ClearanceOn = true; l.ClearanceIncremental = false; l.Clearance = Mm(RawTop + 1.0 * In);
+        l.RetractOn = true; l.RetractIncremental = false; l.Retract = Mm(RawTop + 0.5 * In);
+        l.FeedPlaneIncremental = false; l.FeedPlane = Mm(RawTop + 0.2 * In);
         l.TopStockIncremental = false; l.TopStock = Mm(top);
         l.DepthIncremental = false; l.Depth = Mm(depth);
     }
@@ -439,6 +483,32 @@ public abstract class MillSetup
         });
     }
 
+    // Rings around a round boss, from the outside in: first a corner's reach out, last on the boss itself.
+    protected void Rings(string name, int level, double radius, double outer, Tool tool, double depth, double leaveWall, double leaveFloor, double stepZ, double stepXY, int rpm, double ipm)
+    {
+        Try(name, () =>
+        {
+            double r = tool.Diameter * 25.4 / 2, z = depth;
+            if (Crash == "holder" && stepZ > 0) z = Top - stickout[tool.Number] - 10;    // drives the holder into the part
+            int rings = stepXY > 0 ? (int)System.Math.Ceiling((outer - radius - leaveWall) / stepXY) : 1;
+            var e = Side(name, level, radius, false, () =>
+            {
+                var op = new ContourOperation();
+                Common(op, name, tool, Top, z, rpm, ipm);
+                op.CutParams.ContourSubtype = ContourSubtypeType.Basic;
+                op.CutParams.LeaveStock.OnWalls = Mm(leaveWall);
+                op.CutParams.LeaveStock.OnFloors = Mm(leaveFloor);
+                op.DepthCuts.Enabled = stepZ > 0;
+                if (stepZ > 0) op.DepthCuts.MaxRoughStep = Mm(stepZ);
+                Leads(op, 0.25 * In, 0.125 * In);
+                return op;
+            }, rings, stepXY);
+            Near(name + " lowest Z", e.TPlaneMin.z, Mm(depth + leaveFloor), Mm(0.02));
+            Near(name + " first ring", System.Math.Min(System.Math.Min(e.TPlaneMax.x, -e.TPlaneMin.x), System.Math.Min(e.TPlaneMax.y, -e.TPlaneMin.y)), Mm(radius + leaveWall + (rings - 1) * stepXY + r), Mm(0.05));
+            Log("      " + name + ": " + rings + " ring(s)");
+        });
+    }
+
     protected void Chamfer(string name, int level, double edge, Tool tool, bool inside, double width, double tipOffset, int rpm, double ipm)
     {
         Try(name, () =>
@@ -461,14 +531,19 @@ public abstract class MillSetup
     }
 
     // If the chain comes out the wrong way around, the tool lands on the wrong side: delete that try and turn it.
-    Box Side(string name, int level, double edge, bool inside, Func<ContourOperation> make)
+    Box Side(string name, int level, double edge, bool inside, Func<ContourOperation> make, int rings = 1, double ringStep = 0)
     {
         foreach (var dir in new[] { ChainDirectionType.Clockwise, ChainDirectionType.CounterClockwise })
         {
             var op = make();
             op.CutterComp.Type = CutterCompType.CutterCompComputer;
             op.CutterComp.Direction = CutterCompDir.CutterCompLeft;
-            op.MultiPass.Enabled = false;
+            op.MultiPass.Enabled = rings > 1;
+            if (rings > 1)
+            {
+                op.MultiPass.RoughNumberCuts = (short)rings; op.MultiPass.RoughCutSpacing = Mm(ringStep);
+                op.MultiPass.FinishNumberCuts = 0; op.MultiPass.KeepToolDown = true;
+            }
             op.SetChainArray(Chains(level, dir));
             var e = Finish(op, name);
             if ((e.TPlaneMax.x < Mm(edge)) == inside) { Log("      " + name + " chain direction " + dir); return e; }
@@ -489,6 +564,56 @@ public abstract class MillSetup
         op.LeadInOut.Entry.ArcSweep = 90; op.LeadInOut.Exit.ArcSweep = 90;
     }
 
+    // Mastercam's 2D Dynamic Mill from outside the bar, around a round boss. The script API can't make one or mark a chain as
+    // avoidance, so it imports <setup script>-dynamic.mcam-operations: one operation, set up in Mastercam's own pages with its two chains
+    // (bar: machining region, from outside; boss: AVOIDANCE region). It has folder paths in it, so it stays off GitHub.
+    protected void Dynamic(string name, double radius, Tool tool, double depth, double leaveFloor, int rpm, double ipm)
+    {
+        Try(name, () =>
+        {
+            double z = Crash == "holder" ? Top - stickout[tool.Number] - 10 : depth;      // drives the holder into the part
+            var opt = new OperationsManager.ImportOptions();
+            opt.FilePath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "shop-exchange-setup", "mastercam", Part + "-setup-" + Setup.Substring(0, 1) + "-dynamic.mcam-operations");
+            opt.ImportOperationGeometry = true; opt.ImportOperationGroups = false; opt.SetOpViewsToCurrentSystemViews = true;
+            var had = new HashSet<int>(SearchManager.GetGeometry().Select(g => g.GetEntityID()));
+            ViewManager.WorkCoordinateSystem = plane; ViewManager.TPlane = plane; ViewManager.CPlane = plane;
+            var ids = OperationsManager.ImportAllOperations(opt);
+            if (ids.Length != 1) throw new Exception(ids.Length + " operations in the template, expected 1");
+            // Its chains come along as new geometry. Put them on their own level, and check that they fit this part.
+            LevelsManager.SetLevelName(125, "Dynamic Mill chains");
+            double far = 0, boss = 0;
+            foreach (var g in SearchManager.GetGeometry().Where(g => !had.Contains(g.GetEntityID())))
+            {
+                var line = g as LineGeometry; var arc = g as ArcGeometry;
+                if (line != null) far = System.Math.Max(far, System.Math.Max(System.Math.Abs(line.EndPoint1.x), System.Math.Abs(line.EndPoint1.y)));
+                if (arc != null) boss = arc.Data.Radius;
+                g.Level = 125; g.Commit();
+            }
+            Near(name + " chain, bar", far, Mm(BarX / 2), Mm(0.01));
+            Near(name + " chain, boss to go around", boss, Mm(radius), Mm(0.01));
+            var op = (ChainBasedOperation)SearchManager.GetOperation(ids[0]);
+            // Commit() would turn the avoidance region into nothing, and the boss would be milled away. So a good build changes nothing
+            // here: it checks the template's values. (The holder crash copy is committed, since it only has to crash.)
+            if (Crash == "holder") { Common(op, name, tool, Top, z, rpm, ipm); op.Commit(); }
+            var l = op.Linking;
+            Check(name + " tool, speed, feed", op.OperationTool.Number == tool.Number && op.LengthOffset == tool.Number && op.SpindleSpeed == rpm && System.Math.Abs(op.FeedRate - Ipm(ipm)) < Ipm(0.1),
+                "T" + op.OperationTool.Number + " H" + op.LengthOffset + " S" + op.SpindleSpeed + " feed " + F(op.FeedRate / 25.4 / k) + " in/min");
+            Check(name + " planes", op.WCS.ViewName == plane.ViewName && op.ToolPlane.ViewName == plane.ViewName, op.WCS.ViewName + ", " + op.ToolPlane.ViewName);
+            Near(name + " top of stock", l.TopStock, Mm(Top), Mm(0.01));
+            Near(name + " depth", l.Depth, Mm(z), Mm(0.01));
+            Near(name + " retract", l.Retract, Mm(RawTop + 0.5 * In), Mm(0.01));
+            Near(name + " clearance", l.Clearance, Mm(RawTop + 1.0 * In), Mm(0.01));
+            op.Regenerate();
+            waitFor = op;
+            whenReady = seconds =>
+            {
+            var e = Extents(op);
+            Near(name + " lowest Z", e.TPlaneMin.z, Mm(z + leaveFloor), Mm(0.02));
+            Check(name + " starts off the bar", System.Math.Max(e.TPlaneMax.x, -e.TPlaneMin.x) > Mm(BarX / 2 + tool.Diameter * 25.4 / 2), "tool path X" + F(e.TPlaneMin.x / k) + " to " + F(e.TPlaneMax.x / k) + ", " + F(seconds) + " s to calculate");
+            };
+        });
+    }
+
     // Helical bore, rough and finish in one operation.
     protected void Bore(string name, ArcGeometry edge, double x, double y, double dia, Tool tool, double depth, double pitch, double finish, int rpm, double ipm, int finishRpm, double finishIpm)
     {
@@ -507,7 +632,7 @@ public abstract class MillSetup
             op.RoughFinish.RoughPitch = Mm(pitch);
             op.RoughFinish.RoughNumberPasses = 1;
             op.RoughFinish.RoughFeedrateFinalDepth = Ipm(ipm);
-            op.RoughFinish.Finish.Enabled = true;
+            op.RoughFinish.Finish.Enabled = finish > 0;
             op.RoughFinish.Finish.FinishMethod = HelixBoreFinishMethod.Circle;
             op.RoughFinish.Finish.FinishStepover = Mm(finish);
             op.RoughFinish.Finish.SpindleSpeed = finishRpm;
@@ -594,16 +719,20 @@ public abstract class MillSetup
         foreach (var o in ops) Check("toolpath up to date, " + o.Name, !o.Dirty, o.Dirty ? "needs regenerating" : "yes");
     }
 
-    // The holder's nose is one stick-out above the tool tip. If it never comes down to the raw bar's top,
+    // The holder's nose is one stick-out above the tool tip. If it never comes down to the bar's top,
     // it cannot touch the bar, the part or the vise, which are all below that.
     void Clearance(Operation op)
     {
         double low = Extents(op).TPlaneMin.z / k;
         double nose = low + stickout[op.OperationTool.Number];
-        Check("holder above the raw bar, " + op.Name, nose > 5, "nose no lower than Z" + F(nose) + ", bar top Z0");
-        // Z0 follows the bar's real top, so a shorter bar brings every cut closer to the jaws.
-        double worst = JawTop + BarZ - BarMin;
-        Check("cutter above the jaws, " + op.Name, low - worst > 3, "lowest Z" + F(low) + ", jaw tops Z" + F(JawTop) + ", or Z" + F(worst) + " with the shortest bar (assumed vise)");
+        double over = op is FacingOperation ? RawTop : Top;      // facing comes first, so later tools only have the finished face under them
+        Check("holder above the bar, " + op.Name, nose - over > 5, "nose no lower than Z" + F(nose) + ", bar top then Z" + F(over));
+        // If Z0 is the bar's real top, a shorter bar brings every cut closer to the jaws.
+        double worst = RawTop == 0 ? JawTop + BarZ - BarMin : JawTop;      // with Z0 on the parallels it doesn't matter
+        var reach = Extents(op); double r = op.OperationTool.Diameter * 25.4 / 2;
+        double side = System.Math.Max(reach.TPlaneMax.y, -reach.TPlaneMin.y) / k + r;
+        if (side < GripY / 2 - 3) Check("cutter stays between the jaws, " + op.Name, true, "reaches Y" + F(side) + ", jaws at Y" + F(GripY / 2));
+        else Check("cutter above the jaws, " + op.Name, low - worst > JawClearance, "lowest Z" + F(low) + ", jaw tops Z" + F(JawTop) + ", or Z" + F(worst) + " with the shortest bar");
         // ToolHolder.GetMillHolderFromOperation returns the last tool's holder for every operation, so ask the job's tool list.
         var a = Tl.TlServices.GetIToolSystem().GetAssemblies().Single(x => x.Slot == op.OperationTool.Slot);
         Check("holder on the operation, " + op.Name, a.ToolNumber == op.OperationTool.Number && a.HasMainHolder() && a.GetTotalHolderLength() > 0,

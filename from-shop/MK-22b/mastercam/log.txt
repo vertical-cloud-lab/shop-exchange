@@ -1,4 +1,4 @@
-MK-22b setup A plate up, 2026-12-31T11:51:43, Mastercam 2026 28.0.8437.0
+MK-22b setup A plate up, 2026-12-31T12:58:08, Mastercam 2026 28.0.8437.0
 units: inch
 PASS  one solid: 1 found
 PASS  part width X: 84 mm, expected 84
@@ -9,24 +9,28 @@ PASS  zero is the part's center in Y: 0 mm, expected 0
 PASS  the part's upper face: 0 mm, expected 0
 PASS  plane: SETUP A PLATE UP
 PASS  plane Z points out of the upper face: -1
-PASS  finished face below the probed Z0: -1.2192 mm, expected -1.2192
+PASS  finished face, from the probed Z0: -1.2192 mm, expected -1.2192
 PASS  X0 Y0 is the bar's center: (0, 0, -1.2192)
 PASS  machine group: N:\Shared Mastercam 2026\CNC_MACHINES\GENERIC HAAS 3X MILL.mcam-mmd
 PASS  stock: set
 PASS  stock on the setup plane: set
-PASS  stock plane: SETUP A PLATE UP, size (88.9, 88.9, 39.6875), origin (0, 0, 0)
-PASS  bar is gripped: 22 mm of the bar is between the jaws
-PASS  vise fixed jaw: part axes (-76.2, -94.45, 16.4683) to (76.2, -44.45, 60.6933), off by 0 mm, level 120
-PASS  vise moving jaw: part axes (-76.2, 44.45, 16.4683) to (76.2, 119.45, 60.6933), off by 0 mm, level 120
-PASS  vise bed: part axes (-76.2, -200, 60.6933) to (76.2, 200, 105.6933), off by 0 mm, level 120
-PASS  vise parallel, fixed side: part axes (-76.2, -44.45, 38.4683) to (76.2, -41.275, 60.6933), off by 0 mm, level 120
-PASS  vise parallel, moving side: part axes (-76.2, 41.275, 38.4683) to (76.2, 44.45, 60.6933), off by 0 mm, level 120
-PASS  vise second, fixed jaw: part axes (136.2, -94.45, 16.4683) to (288.6, -44.45, 60.6933), off by 0 mm, level 120
-PASS  vise second, moving jaw: part axes (136.2, 44.45, 16.4683) to (288.6, 119.45, 60.6933), off by 0 mm, level 120
-PASS  vise second, bed: part axes (136.2, -200, 60.6933) to (288.6, 200, 105.6933), off by 0 mm, level 120
+PASS  stock plane: SETUP A PLATE UP, Rectangle, size (88.9, 88.9, 39.6875), origin (0, 0, 1.2192)
+PASS  bar is gripped: 21.844 mm of the bar is between the jaws
+PASS  vise fixed jaw: part axes (-76.2, 44.45, 16.6243) to (76.2, 62.865, 60.6933), off by 0 mm, level 120
+PASS  vise fixed block: part axes (-76.2, 62.865, 22.9743) to (76.2, 132.715, 60.6933), off by 0 mm, level 120
+PASS  vise moving jaw: part axes (-76.2, -62.865, 16.6243) to (76.2, -44.45, 60.6933), off by 0 mm, level 120
+PASS  vise moving block: part axes (-76.2, -177.165, 22.9743) to (76.2, -62.865, 60.6933), off by 0 mm, level 120
+PASS  vise bed: part axes (-76.2, -247.0912, 60.6933) to (76.2, 135.763, 141.6431), off by 0 mm, level 120
+PASS  vise second, fixed jaw: part axes (146.05, 44.45, 16.6243) to (298.45, 62.865, 60.6933), off by 0 mm, level 120
+PASS  vise second, fixed block: part axes (146.05, 62.865, 22.9743) to (298.45, 132.715, 60.6933), off by 0 mm, level 120
+PASS  vise second, moving jaw: part axes (146.05, -62.865, 16.6243) to (298.45, -44.45, 60.6933), off by 0 mm, level 120
+PASS  vise second, moving block: part axes (146.05, -177.165, 22.9743) to (298.45, -62.865, 60.6933), off by 0 mm, level 120
+PASS  vise second, bed: part axes (146.05, -247.0912, 60.6933) to (298.45, 135.763, 141.6431), off by 0 mm, level 120
+PASS  vise parallel, fixed side: part axes (-76.2, 41.275, 38.4683) to (76.2, 44.45, 60.6933), off by 0 mm, level 120
+PASS  vise parallel, moving side: part axes (-76.2, -44.45, 38.4683) to (76.2, -41.275, 60.6933), off by 0 mm, level 120
       library: 11 tools with holders
 PASS  flange outline from the part's edges: 8 edges, 4 sides and 4 corners
-PASS  beam hole from the part's edge: 1 edge(s) of dia 18 on the finished face at X0 Y0
+PASS  beam hole from the part's edge: 1 edge(s) of dia 18 at the part's Z0, X0 Y0
 PASS  T15 in the library: 1 found
 PASS  T15 stick-out: 39.9947 mm, plan 1.5746 in
 PASS  T15 holder: BSMC075138
@@ -43,85 +47,74 @@ PASS  T13 in the library: 1 found
 PASS  T13 stick-out: 30.48 mm, plan 1.2 in
 PASS  T13 holder: BTG050300
 PASS  T13 diameter: 1/4 X 3/4 45 DEG. CHAMFER MILL, 0.25 in
-      1 Face, rough tool center, setup axes, mm: (-82.55, -31.7475, -0.9652) to (82.55, 31.7475, 25.4)
-PASS  1 Face, rough lowest Z: -0.9652 mm, expected -0.9652
-PASS  1 Face, rough covers the bar in Y: cutter edge to edge
-PASS  1 Face, rough starts and ends off the bar: whole cutter body, in X
-      2 Face, finish tool center, setup axes, mm: (-82.55, -31.7475, -1.2192) to (82.55, 31.7475, 25.4)
-PASS  2 Face, finish lowest Z: -1.2192 mm, expected -1.2192
-PASS  2 Face, finish covers the bar in Y: cutter edge to edge
-PASS  2 Face, finish starts and ends off the bar: whole cutter body, in X
-      3 Outline, rough tool center, setup axes, mm: (-48.604, -48.604, -11.811) to (55.5341, 54.4784, 25.4)
-      3 Outline, rough chain direction Clockwise
-PASS  3 Outline, rough lowest Z: -11.811 mm, expected -11.811
-PASS  3 Outline, rough tool path in X: 48.604 mm, expected 48.604
-PASS  3 Outline, rough tool path in Y: 48.604 mm, expected 48.604
-PASS  3 Outline, rough plunges off the bar: cutter edge 49.1841 mm out in X and 48.1284 in Y, bar at 44.45 and 44.45
-      4 and 5 Beam hole, rough and finish tool center, setup axes, mm: (-4.2375, -4.2375, -6.223) to (4.2375, 4.2375, 25.4)
-PASS  4 and 5 Beam hole, rough and finish lowest Z: -6.223 mm, expected -6.223
-PASS  4 and 5 Beam hole, rough and finish tool path radius: 4.2375 mm, expected 4.2375
-PASS  4 and 5 Beam hole, rough and finish center X: 0 mm, expected 0
-PASS  4 and 5 Beam hole, rough and finish center Y: 0 mm, expected 0
-      6 Outline, finish tool center, setup axes, mm: (-46.7625, -46.7625, -11.303) to (54.2944, 53.1763, 25.4)
-      6 Outline, finish chain direction Clockwise
-PASS  6 Outline, finish lowest Z: -11.303 mm, expected -11.303
-PASS  6 Outline, finish tool path in X: 46.7625 mm, expected 46.7625
-PASS  6 Outline, finish tool path in Y: 46.7625 mm, expected 46.7625
-PASS  6 Outline, finish plunges off the bar: cutter edge 49.5319 mm out in X and 48.4138 in Y, bar at 44.45 and 44.45
-      7a Break edge, outline tool center, setup axes, mm: (-43.381, -43.381, -2.5192) to (49.4765, 48.5401, 25.4)
-      7a Break edge, outline chain direction Clockwise
-PASS  7a Break edge, outline stays shallow: 1.3 mm below the finished face. The real tool's tip must be checked
-      7b Break edge, hole tool center, setup axes, mm: (-12.921, -10.381, -2.5192) to (10.381, 10.381, 25.4)
-      7b Break edge, hole tool center, setup axes, mm: (-7.619, -7.619, -2.5192) to (7.619, 7.619, 25.4)
-      7b Break edge, hole chain direction CounterClockwise
-PASS  7b Break edge, hole stays shallow: 1.3 mm below the finished face. The real tool's tip must be checked
-PASS  operations: 7 of 7
+      1 Face tool center, setup axes, mm: (-82.55, -31.7475, -1.2192) to (82.55, 31.7475, 25.4)
+PASS  1 Face lowest Z: -1.2192 mm, expected -1.2192
+PASS  1 Face covers the bar in Y: cutter edge to edge
+PASS  1 Face starts and ends off the bar: whole cutter body, in X
+      2 Outline, rough tool center, setup axes, mm: (-48.604, -48.604, -11.811) to (55.5341, 54.4784, 25.4)
+      2 Outline, rough chain direction Clockwise
+PASS  2 Outline, rough lowest Z: -11.811 mm, expected -11.811
+PASS  2 Outline, rough tool path in X: 48.604 mm, expected 48.604
+PASS  2 Outline, rough tool path in Y: 48.604 mm, expected 48.604
+PASS  2 Outline, rough plunges off the bar: cutter edge 49.1841 mm out in X and 48.1284 in Y, bar at 44.45 and 44.45
+      3 and 4 Beam hole, rough and finish tool center, setup axes, mm: (-4.2375, -4.2375, -6.223) to (4.2375, 4.2375, 25.4)
+PASS  3 and 4 Beam hole, rough and finish lowest Z: -6.223 mm, expected -6.223
+PASS  3 and 4 Beam hole, rough and finish tool path radius: 4.2375 mm, expected 4.2375
+PASS  3 and 4 Beam hole, rough and finish center X: 0 mm, expected 0
+PASS  3 and 4 Beam hole, rough and finish center Y: 0 mm, expected 0
+      5 Outline, finish tool center, setup axes, mm: (-46.7625, -46.7625, -11.303) to (54.2944, 53.1763, 25.4)
+      5 Outline, finish chain direction Clockwise
+PASS  5 Outline, finish lowest Z: -11.303 mm, expected -11.303
+PASS  5 Outline, finish tool path in X: 46.7625 mm, expected 46.7625
+PASS  5 Outline, finish tool path in Y: 46.7625 mm, expected 46.7625
+PASS  5 Outline, finish plunges off the bar: cutter edge 49.5319 mm out in X and 48.4138 in Y, bar at 44.45 and 44.45
+      6a Break edge, outline tool center, setup axes, mm: (-43.381, -43.381, -2.5192) to (49.4765, 48.5401, 25.4)
+      6a Break edge, outline chain direction Clockwise
+PASS  6a Break edge, outline stays shallow: 1.3 mm below the finished face. The real tool's tip must be checked
+      6b Break edge, hole tool center, setup axes, mm: (-12.921, -10.381, -2.5192) to (10.381, 10.381, 25.4)
+      6b Break edge, hole tool center, setup axes, mm: (-7.619, -7.619, -2.5192) to (7.619, 7.619, 25.4)
+      6b Break edge, hole chain direction CounterClockwise
+PASS  6b Break edge, hole stays shallow: 1.3 mm below the finished face. The real tool's tip must be checked
+PASS  operations: 6 of 6
 
-op 1 | 1 Face, rough | T15 dia 2 | S2000 | feed 30 in/min | depth -1.2192 mm | 42.2689 cycle
-op 2 | 2 Face, finish | T15 dia 2 | S2000 | feed 20 in/min | depth -1.2192 mm | 61.8896 cycle
-op 3 | 3 Outline, rough | T6 dia 0.5 | S6100 | feed 55 in/min | depth -11.811 mm | 48.8946 cycle
-op 4 | 4 and 5 Beam hole, rough and finish | T7 dia 0.375 | S8000 | feed 25 in/min | depth -6.223 mm | 20.2029 cycle
-op 5 | 6 Outline, finish | T7 dia 0.375 | S8000 | feed 45 in/min | depth -11.303 mm | 28.7412 cycle
-op 6 | 7a Break edge, outline | T13 dia 0.25 | S10000 | feed 20 in/min | depth -1.2192 mm | 45.9789 cycle
-op 8 | 7b Break edge, hole | T13 dia 0.25 | S10000 | feed 20 in/min | depth -1.2192 mm | 10.5773 cycle
-PASS  every pass runs the same way, 1 Face, rough: reverse on last pass False
-PASS  every pass runs the same way, 2 Face, finish: reverse on last pass False
-PASS  flood coolant, 1 Face, rough: setting COOL_FLOOD
-PASS  flood coolant, 2 Face, finish: setting COOL_FLOOD
-PASS  flood coolant, 3 Outline, rough: setting COOL_FLOOD
-PASS  flood coolant, 4 and 5 Beam hole, rough and finish: setting COOL_FLOOD
-PASS  flood coolant, 6 Outline, finish: setting COOL_FLOOD
-PASS  flood coolant, 7a Break edge, outline: setting COOL_FLOOD
-PASS  flood coolant, 7b Break edge, hole: setting COOL_FLOOD
+op 1 | 1 Face | T15 dia 2 | S2000 | feed 30 in/min | depth -1.2192 mm | 42.3896 cycle
+op 2 | 2 Outline, rough | T6 dia 0.5 | S6100 | feed 55 in/min | depth -11.811 mm | 48.8946 cycle
+op 3 | 3 and 4 Beam hole, rough and finish | T7 dia 0.375 | S8000 | feed 25 in/min | depth -6.223 mm | 20.2029 cycle
+op 4 | 5 Outline, finish | T7 dia 0.375 | S8000 | feed 45 in/min | depth -11.303 mm | 28.7412 cycle
+op 5 | 6a Break edge, outline | T13 dia 0.25 | S10000 | feed 20 in/min | depth -1.2192 mm | 45.9789 cycle
+op 7 | 6b Break edge, hole | T13 dia 0.25 | S10000 | feed 20 in/min | depth -1.2192 mm | 10.5773 cycle
+PASS  every pass runs the same way, 1 Face: reverse on last pass False
+PASS  flood coolant, 1 Face: setting COOL_FLOOD
+PASS  flood coolant, 2 Outline, rough: setting COOL_FLOOD
+PASS  flood coolant, 3 and 4 Beam hole, rough and finish: setting COOL_FLOOD
+PASS  flood coolant, 5 Outline, finish: setting COOL_FLOOD
+PASS  flood coolant, 6a Break edge, outline: setting COOL_FLOOD
+PASS  flood coolant, 6b Break edge, hole: setting COOL_FLOOD
 
 PASS  tools in the job: 4 of 4
-PASS  holder above the raw bar, 1 Face, rough: nose no lower than Z39.0295, bar top Z0
-PASS  cutter above the jaws, 1 Face, rough: lowest Z-0.9652, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 1 Face, rough: T15 in BSMC075138, holder length 1.5717
-PASS  holder above the raw bar, 2 Face, finish: nose no lower than Z38.7755, bar top Z0
-PASS  cutter above the jaws, 2 Face, finish: lowest Z-1.2192, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 2 Face, finish: T15 in BSMC075138, holder length 1.5717
-PASS  holder above the raw bar, 3 Outline, rough: nose no lower than Z26.289, bar top Z0
-PASS  cutter above the jaws, 3 Outline, rough: lowest Z-11.811, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 3 Outline, rough: T6 in Hydraulic Chuck, holder length 2.75
-PASS  holder above the raw bar, 4 and 5 Beam hole, rough and finish: nose no lower than Z26.797, bar top Z0
-PASS  cutter above the jaws, 4 and 5 Beam hole, rough and finish: lowest Z-6.223, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 4 and 5 Beam hole, rough and finish: T7 in Hydraulic Chuck_Small, holder length 2.75
-PASS  holder above the raw bar, 6 Outline, finish: nose no lower than Z21.717, bar top Z0
-PASS  cutter above the jaws, 6 Outline, finish: lowest Z-11.303, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 6 Outline, finish: T7 in Hydraulic Chuck_Small, holder length 2.75
-PASS  holder above the raw bar, 7a Break edge, outline: nose no lower than Z27.9608, bar top Z0
-PASS  cutter above the jaws, 7a Break edge, outline: lowest Z-2.5192, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 7a Break edge, outline: T13 in BTG050300, holder length 2.9814
-PASS  holder above the raw bar, 7b Break edge, hole: nose no lower than Z27.9608, bar top Z0
-PASS  cutter above the jaws, 7b Break edge, hole: lowest Z-2.5192, jaw tops Z-17.6875, or Z-16.5 with the shortest bar (assumed vise)
-PASS  holder on the operation, 7b Break edge, hole: T13 in BTG050300, holder length 2.9814
-PASS  toolpath up to date, 1 Face, rough: yes
-PASS  toolpath up to date, 2 Face, finish: yes
-PASS  toolpath up to date, 3 Outline, rough: yes
-PASS  toolpath up to date, 4 and 5 Beam hole, rough and finish: yes
-PASS  toolpath up to date, 6 Outline, finish: yes
-PASS  toolpath up to date, 7a Break edge, outline: yes
-PASS  toolpath up to date, 7b Break edge, hole: yes
+PASS  holder above the bar, 1 Face: nose no lower than Z38.7755, bar top then Z0
+PASS  cutter above the jaws, 1 Face: lowest Z-1.2192, jaw tops Z-17.8435, or Z-16.656 with the shortest bar
+PASS  holder on the operation, 1 Face: T15 in BSMC075138, holder length 1.5717
+PASS  holder above the bar, 2 Outline, rough: nose no lower than Z26.289, bar top then Z-1.2192
+PASS  cutter above the jaws, 2 Outline, rough: lowest Z-11.811, jaw tops Z-17.8435, or Z-16.656 with the shortest bar
+PASS  holder on the operation, 2 Outline, rough: T6 in Hydraulic Chuck, holder length 2.75
+PASS  holder above the bar, 3 and 4 Beam hole, rough and finish: nose no lower than Z26.797, bar top then Z-1.2192
+PASS  cutter stays between the jaws, 3 and 4 Beam hole, rough and finish: reaches Y9, jaws at Y44.45
+PASS  holder on the operation, 3 and 4 Beam hole, rough and finish: T7 in Hydraulic Chuck_Small, holder length 2.75
+PASS  holder above the bar, 5 Outline, finish: nose no lower than Z21.717, bar top then Z-1.2192
+PASS  cutter above the jaws, 5 Outline, finish: lowest Z-11.303, jaw tops Z-17.8435, or Z-16.656 with the shortest bar
+PASS  holder on the operation, 5 Outline, finish: T7 in Hydraulic Chuck_Small, holder length 2.75
+PASS  holder above the bar, 6a Break edge, outline: nose no lower than Z27.9608, bar top then Z-1.2192
+PASS  cutter above the jaws, 6a Break edge, outline: lowest Z-2.5192, jaw tops Z-17.8435, or Z-16.656 with the shortest bar
+PASS  holder on the operation, 6a Break edge, outline: T13 in BTG050300, holder length 2.9814
+PASS  holder above the bar, 6b Break edge, hole: nose no lower than Z27.9608, bar top then Z-1.2192
+PASS  cutter stays between the jaws, 6b Break edge, hole: reaches Y10.794, jaws at Y44.45
+PASS  holder on the operation, 6b Break edge, hole: T13 in BTG050300, holder length 2.9814
+PASS  toolpath up to date, 1 Face: yes
+PASS  toolpath up to date, 2 Outline, rough: yes
+PASS  toolpath up to date, 3 and 4 Beam hole, rough and finish: yes
+PASS  toolpath up to date, 5 Outline, finish: yes
+PASS  toolpath up to date, 6a Break edge, outline: yes
+PASS  toolpath up to date, 6b Break edge, hole: yes
 PASS  save job: MK-22b-setup.mcam
 RESULT: all checks passed

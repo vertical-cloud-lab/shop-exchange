@@ -16,8 +16,9 @@ function Wait-On($what){ $q=[Diagnostics.Stopwatch]::StartNew(); while(-not (& $
 Wait-On { (Find-Id 'AddFromLevelButton').Current.IsEnabled }
 (Find-Id 'AddFromLevelButton').GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Wait-On { Get-H '^Select Level$' }
 $d=Get-H '^Select Level$'; if(-not $d){ 'no level dialog'; Save-Shot 'fixture'; exit 0 }; Start-Sleep -Milliseconds 700
-if([Win]::PidAt(60,357) -eq $id){ [Win]::Click(60,357); Start-Sleep -Milliseconds 600 }
-$ed=[Dlg]::Kids($d) | Where-Object { $_ -match '\|Edit\|1359\|' }; $n=[Dlg]::Text([IntPtr][int64](($ed -split '\|')[0])); if($n -ne $Level){ "wrong level $n"; Save-Shot 'fixture'; exit 0 }
+$ed=[Dlg]::Kids($d) | Where-Object { $_ -match '\|Edit\|1359\|' }; $n=''
+foreach($y in 357,357,272,289,306,323,340,374,391,408){ if([Win]::PidAt(60,$y) -eq $id){ [Win]::Click(60,$y); Start-Sleep -Milliseconds 500 }; $n=[Dlg]::Text([IntPtr][int64](($ed -split '\|')[0])); if($n -eq $Level){ break } }     # try rows until the right level is picked
+if($n -ne $Level){ "wrong level $n"; Save-Shot 'fixture'; exit 0 }
 Push-Id $d '\|Button\|1\|'; Start-Sleep -Milliseconds 1200
 Wait-On { (Find-Id 'ActiveFixtureCheckbox') }
 $t2=(Find-Id 'ActiveFixtureCheckbox').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern); if("$($t2.Current.ToggleState)" -eq 'Off'){ $t2.Toggle(); Start-Sleep -Milliseconds 700 }; "level $n attached, active: $($t2.Current.ToggleState)"

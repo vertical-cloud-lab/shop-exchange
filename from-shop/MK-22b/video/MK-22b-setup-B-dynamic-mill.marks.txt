@@ -1,0 +1,12 @@
+Voice-over notes, timed to MK-22b-setup-B-dynamic-mill.mp4
+
+0:00.0  Now the part is flipped. Only the 8 millimeter flange is left to hold, so the jaws grip about 6 millimeters of it.
+0:08.0  The face comes off in two equal passes.
+0:16.0  This is Dynamic Mill, Michael's suggestion. It takes the full depth in one go, but only 50 thousandths wide. That takes two and a half minutes instead of 25, and it pushes on the part lower down, so it's less likely to tip.
+0:30.0  The arc filter is on, so the program has about five moves a second. Without it, the machine could fall behind reading the code.
+0:42.0  The bore is only roughed, to 25 millimeters. The final size waits until the collimator has been measured.
+0:52.0  Then the top of the flange, the outside of the sleeve and a small chamfer.
+1:16.0  No collisions, and the sleeve is standing.
+1:25.0  That matters, because this earlier version also said no collisions, and it had milled the sleeve right off. The sleeve has to be marked as an area to avoid.
+1:36.0  These last two are crash tests, made from copies that also lose the sleeve. First the jaws are raised.
+1:44.0  Then the holder is driven into the part. Verify catches both.

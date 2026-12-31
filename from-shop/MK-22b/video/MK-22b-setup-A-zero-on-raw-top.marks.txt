@@ -1,3 +1,6 @@
+CORRECTION, Dec 31: don't publish this clip. Verify had the bar one facing depth too low, so the facing passes cut air here.
+The fixed run is MK-22b-setup-A-bar-position-fixed.mp4.
+
 Voice-over notes, timed to MK-22b-setup-A-zero-on-raw-top.mp4 (1:28)
 
 0:00.0  Michael found a real problem in the first version. The work zero sat on the finished face, which doesn't exist until it's cut, so nobody could probe it.

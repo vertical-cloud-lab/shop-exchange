@@ -22,6 +22,7 @@ while($sw.Elapsed.TotalSeconds -lt $Max){ Start-Sleep -Milliseconds 400
  if($r){ $log=Join-Path $r.FullName 'log.txt'; if((Test-Path $log) -and (Select-String -Path $log -Pattern '^RESULT' -Quiet -ErrorAction SilentlyContinue)){ break } }
  $sv=Get-Wins | Where-Object { $_ -match '\| Mastercam( Mill| Design)?( 2026)?$' } | Select-Object -First 1
  if($sv){ $sh=[IntPtr][int64](($sv -split ' \| ')[0]); $kt=[Dlg]::Kids($sh); if(($kt -join ' ') -match '(?i)save' -and ((Get-Wins) -join ' ') -match 'shop-exchange-setup\\mastercam\\runs\\'){ "save prompt for my own job: $(($kt | ForEach-Object { ($_ -split '\|')[3] }) -join ' / ')"; if(-not (Push-Button $sh '\d+\|(&?No$|(&?Do)n.t|&?Don)')){ 'no decline button'; break }; Start-Sleep -Milliseconds 800; continue } }
+ $ce=Get-H '^NET-Script Editor$'; if($ce -and (([Dlg]::Kids($ce) -join ' ') -match 'prevents compilation')){ 'could not compile'; [void](Push-Button $ce '.*OK'); break }
  $odd=Get-Wins | Where-Object { $_ -notmatch 'NET-Script Editor|Mastercam (Mill|Design) 2026|\| Setup script$' }; if($odd -and $sw.Elapsed.TotalSeconds -gt 8){ "unexpected window: $odd"; break } }
 Start-Sleep -Milliseconds 500
 "ran $([Math]::Round($sw.Elapsed.TotalSeconds,1)) s"; Get-Wins; Save-Shot 'run'

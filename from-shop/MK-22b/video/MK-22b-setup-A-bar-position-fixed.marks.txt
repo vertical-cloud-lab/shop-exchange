@@ -1,0 +1,8 @@
+Voice-over notes, timed to MK-22b-setup-A-bar-position-fixed.mp4
+
+0:00.0  This run looked fine. It reached the last move with no collisions. But look at the top: it's still red, so nothing cut it.
+0:09.0  The script had put the bar 48 thousandths too low, so the face mill only cut air. Here the bar is in the right place, and the top turns yellow as it's faced, in one full-depth pass. Michael skips the thin finishing pass, because it leaves a better surface.
+0:22.0  Then the outline and the beam hole, the same as before. The vises are the real ones now, from Kurt's drawing.
+0:40.0  No collisions, and this time we also measured the finished part at six spots. An empty report only says that nothing crashed. It doesn't say the part is right.
+0:48.0  Here the jaws are raised on purpose, and Verify catches it.
+1:02.0  And here the tool is driven down until the holder hits the bar. It catches that too.

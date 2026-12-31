@@ -1,0 +1,8 @@
+814 triangles, size 88.90 x 88.90 x 38.47 mm, Z 0.00 to 38.47
+PASS  at 30,30: metal from 0.00 / 38.47, expected 0/38.47
+PASS  at -41,0: metal from 0.00 / 38.47, expected 0/38.47
+PASS  at 0,0: metal from 5.00 / 38.47, expected 5/38.47
+PASS  at 8.5,0: metal from 5.00 / 38.47, expected 5/38.47
+PASS  at 9.6,0: metal from 0.00 / 38.47, expected 0/38.47
+PASS  at 43.5,0: metal from 10.56 / 38.47, expected 10.59/38.47
+PART: all spots right

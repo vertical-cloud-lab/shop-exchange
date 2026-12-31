@@ -1,0 +1,14 @@
+2426 triangles, size 84.00 x 84.00 x 36.00 mm, Z 0.00 to 36.00
+PASS  at 15,0: metal from 0.00 / 36.00, expected 0/36
+PASS  at 0,15: metal from 0.00 / 36.00, expected 0/36
+PASS  at -15,0: metal from 0.00 / 36.00, expected 0/36
+PASS  at 12,12: metal from 0.00 / 36.00, expected 0/36
+PASS  at 16.8,0: metal from 0.00 / 36.00, expected 0/36
+PASS  at 10,0: metal from 0.00 / 3.21, expected 0/3.2
+PASS  at 0,0: metal from nowhere, expected none
+PASS  at 25,25: metal from 0.00 / 8.00, expected 0/8
+PASS  at -38,38: metal from 0.00 / 8.00, expected 0/8
+PASS  at 38,-20: metal from 0.00 / 8.00, expected 0/8
+PASS  at 18.8,0: metal from 0.00 / 8.00, expected 0/8
+PASS  at 43,0: metal from nowhere, expected none
+PART: all spots right

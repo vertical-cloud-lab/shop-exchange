@@ -1,0 +1,120 @@
+MK-22b setup B sleeve up, 2026-12-31T13:02:59, Mastercam 2026 28.0.8437.0
+units: inch
+PASS  one solid: 1 found
+PASS  part width X: 84 mm, expected 84
+PASS  part width Y: 84 mm, expected 84
+PASS  part height: 36 mm, expected 36
+PASS  zero is the part's center in X: 0 mm, expected 0
+PASS  zero is the part's center in Y: 0 mm, expected 0
+PASS  the part's upper face: 36 mm, expected 36
+PASS  plane: SETUP B SLEEVE UP
+PASS  plane Z points out of the upper face: 1
+PASS  finished face, from the probed Z0: 36 mm, expected 36
+PASS  X0 Y0 is the bar's center: (0, 0, 36)
+PASS  machine group: N:\Shared Mastercam 2026\CNC_MACHINES\GENERIC HAAS 3X MILL.mcam-mmd
+PASS  stock: set
+PASS  stock on the setup plane: set
+PASS  stock plane: SETUP B SLEEVE UP, StlFile, size (88.9, 88.9, 38.4683), origin (0, 0, 38.4683)
+PASS  bar is gripped: 5.969 mm of the bar is between the jaws
+PASS  vise fixed jaw: part axes (-76.2, -60.415, -38.1) to (76.2, -42, 5.969), off by 0 mm, level 120
+PASS  vise fixed block: part axes (-76.2, -130.265, -38.1) to (76.2, -60.415, -0.381), off by 0 mm, level 120
+PASS  vise moving jaw: part axes (-76.2, 42, -38.1) to (76.2, 60.415, 5.969), off by 0 mm, level 120
+PASS  vise moving block: part axes (-76.2, 60.415, -38.1) to (76.2, 174.715, -0.381), off by 0 mm, level 120
+PASS  vise bed: part axes (-76.2, -133.313, -119.0498) to (76.2, 249.5412, -38.1), off by 0 mm, level 120
+PASS  vise second, fixed jaw: part axes (146.05, -60.415, -38.1) to (298.45, -42, 5.969), off by 0 mm, level 120
+PASS  vise second, fixed block: part axes (146.05, -130.265, -38.1) to (298.45, -60.415, -0.381), off by 0 mm, level 120
+PASS  vise second, moving jaw: part axes (146.05, 42, -38.1) to (298.45, 60.415, 5.969), off by 0 mm, level 120
+PASS  vise second, moving block: part axes (146.05, 60.415, -38.1) to (298.45, 174.715, -0.381), off by 0 mm, level 120
+PASS  vise second, bed: part axes (146.05, -133.313, -119.0498) to (298.45, 249.5412, -38.1), off by 0 mm, level 120
+PASS  vise parallel, fixed side: part axes (-76.2, -42, -38.1) to (76.2, -38.825, 0), off by 0 mm, level 120
+PASS  vise parallel, moving side: part axes (-76.2, 38.825, -38.1) to (76.2, 42, 0), off by 0 mm, level 120
+      library: 11 tools with holders
+PASS  sleeve from the part's edge: 1 edge(s) of dia 34.96 at the part's Z8, X0 Y0
+PASS  bore, in the model from the part's edge: 1 edge(s) of dia 27.04 at the part's Z3, X0 Y0
+PASS  T15 in the library: 1 found
+PASS  T15 stick-out: 39.9947 mm, plan 1.5746 in
+PASS  T15 holder: BSMC075138
+PASS  T15 diameter: 2"  FACE MILL, 2 in
+PASS  T6 in the library: 1 found
+PASS  T6 stick-out: 38.1 mm, plan 1.5 in
+PASS  T6 holder: Hydraulic Chuck
+PASS  T6 diameter: 1/2 X 1.25 R0.06 BULL NOSE, 0.5 in
+PASS  T13 in the library: 1 found
+PASS  T13 stick-out: 30.48 mm, plan 1.2 in
+PASS  T13 holder: BTG050300
+PASS  T13 diameter: 1/4 X 3/4 45 DEG. CHAMFER MILL, 0.25 in
+      1 Face tool center, setup axes, mm: (-82.55, -31.7475, 36) to (82.55, 31.7475, 63.8683)
+PASS  1 Face lowest Z: 36 mm, expected 36
+PASS  1 Face covers the bar in Y: cutter edge to edge
+PASS  1 Face starts and ends off the bar: whole cutter body, in X
+PASS  2 Around the sleeve, Dynamic Mill chain, bar: 44.45 mm, expected 44.45
+PASS  2 Around the sleeve, Dynamic Mill chain, boss to go around: 17.48 mm, expected 17.48
+PASS  2 Around the sleeve, Dynamic Mill tool, speed, feed: T6 H6 S12200 feed 110 in/min
+PASS  2 Around the sleeve, Dynamic Mill planes: SETUP B SLEEVE UP, SETUP B SLEEVE UP
+PASS  2 Around the sleeve, Dynamic Mill top of stock: 36 mm, expected 36
+PASS  2 Around the sleeve, Dynamic Mill depth: 8 mm, expected 8
+PASS  2 Around the sleeve, Dynamic Mill retract: 51.1683 mm, expected 51.1683
+PASS  2 Around the sleeve, Dynamic Mill clearance: 63.8683 mm, expected 63.8683
+      3 Bore, rough to 25.0 tool center, setup axes, mm: (-6.15, -6.15, 3.2) to (6.15, 6.15, 63.8683)
+PASS  3 Bore, rough to 25.0 lowest Z: 3.2 mm, expected 3.2
+PASS  3 Bore, rough to 25.0 tool path radius: 6.15 mm, expected 6.15
+PASS  3 Bore, rough to 25.0 center X: 0 mm, expected 0
+PASS  3 Bore, rough to 25.0 center Y: 0 mm, expected 0
+      4 Flange top, finish tool center, setup axes, mm: (-62.184, -62.184, 8) to (62.184, 71.709, 63.8683)
+      4 Flange top, finish chain direction Clockwise
+PASS  4 Flange top, finish lowest Z: 8 mm, expected 8
+PASS  4 Flange top, finish first ring: 62.184 mm, expected 62.184
+      4 Flange top, finish: 6 ring(s)
+      5 Sleeve, finish tool center, setup axes, mm: (-23.83, -23.83, 8) to (23.83, 33.355, 63.8683)
+      5 Sleeve, finish chain direction Clockwise
+PASS  5 Sleeve, finish lowest Z: 8 mm, expected 8
+PASS  5 Sleeve, finish first ring: 23.83 mm, expected 23.83
+      5 Sleeve, finish: 1 ring(s)
+      6 Break edge, sleeve top tool center, setup axes, mm: (-25.211, -18.861, 34.7) to (18.861, 18.861, 63.8683)
+      6 Break edge, sleeve top chain direction Clockwise
+PASS  6 Break edge, sleeve top stays shallow: 1.3 mm below the finished face. The real tool's tip must be checked
+PASS  2 Around the sleeve, Dynamic Mill lowest Z: 8.254 mm, expected 8.254
+PASS  2 Around the sleeve, Dynamic Mill starts off the bar: tool path X-50.8956 to 50.2468, 2.4267 s to calculate
+PASS  operations: 6 of 6
+
+op 1 | 1 Face | T15 dia 2 | S2000 | feed 30 in/min | depth 36 mm | 85.5101 cycle
+op 2 | 2 Around the sleeve, Dynamic Mill | T6 dia 0.5 | S12200 | feed 110 in/min | depth 8 mm | 153.9094 cycle
+op 3 | 3 Bore, rough to 25.0 | T6 dia 0.5 | S6100 | feed 25 in/min | depth 3.2 mm | 124.1158 cycle
+op 4 | 4 Flange top, finish | T6 dia 0.5 | S6100 | feed 40 in/min | depth 8 mm | 123.1418 cycle
+op 5 | 5 Sleeve, finish | T6 dia 0.5 | S6100 | feed 30 in/min | depth 8 mm | 32.3766 cycle
+op 6 | 6 Break edge, sleeve top | T13 dia 0.25 | S10000 | feed 20 in/min | depth 36 mm | 20.7335 cycle
+PASS  every pass runs the same way, 1 Face: reverse on last pass False
+PASS  flood coolant, 1 Face: setting COOL_FLOOD
+PASS  flood coolant, 2 Around the sleeve, Dynamic Mill: setting COOL_FLOOD
+PASS  flood coolant, 3 Bore, rough to 25.0: setting COOL_FLOOD
+PASS  flood coolant, 4 Flange top, finish: setting COOL_FLOOD
+PASS  flood coolant, 5 Sleeve, finish: setting COOL_FLOOD
+PASS  flood coolant, 6 Break edge, sleeve top: setting COOL_FLOOD
+
+PASS  tools in the job: 3 of 3
+PASS  holder above the bar, 1 Face: nose no lower than Z75.9947, bar top then Z38.4683
+PASS  cutter above the jaws, 1 Face: lowest Z36, jaw tops Z5.969, or Z5.969 with the shortest bar
+PASS  holder on the operation, 1 Face: T15 in BSMC075138, holder length 1.5717
+PASS  holder above the bar, 2 Around the sleeve, Dynamic Mill: nose no lower than Z46.354, bar top then Z36
+PASS  cutter above the jaws, 2 Around the sleeve, Dynamic Mill: lowest Z8.254, jaw tops Z5.969, or Z5.969 with the shortest bar
+PASS  holder on the operation, 2 Around the sleeve, Dynamic Mill: T6 in Hydraulic Chuck, holder length 2.75
+PASS  holder above the bar, 3 Bore, rough to 25.0: nose no lower than Z41.3, bar top then Z36
+PASS  cutter stays between the jaws, 3 Bore, rough to 25.0: reaches Y12.5, jaws at Y42
+PASS  holder on the operation, 3 Bore, rough to 25.0: T6 in Hydraulic Chuck, holder length 2.75
+PASS  holder above the bar, 4 Flange top, finish: nose no lower than Z46.1, bar top then Z36
+PASS  cutter above the jaws, 4 Flange top, finish: lowest Z8, jaw tops Z5.969, or Z5.969 with the shortest bar
+PASS  holder on the operation, 4 Flange top, finish: T6 in Hydraulic Chuck, holder length 2.75
+PASS  holder above the bar, 5 Sleeve, finish: nose no lower than Z46.1, bar top then Z36
+PASS  cutter above the jaws, 5 Sleeve, finish: lowest Z8, jaw tops Z5.969, or Z5.969 with the shortest bar
+PASS  holder on the operation, 5 Sleeve, finish: T6 in Hydraulic Chuck, holder length 2.75
+PASS  holder above the bar, 6 Break edge, sleeve top: nose no lower than Z65.18, bar top then Z36
+PASS  cutter stays between the jaws, 6 Break edge, sleeve top: reaches Y22.036, jaws at Y42
+PASS  holder on the operation, 6 Break edge, sleeve top: T13 in BTG050300, holder length 2.9814
+PASS  toolpath up to date, 1 Face: yes
+PASS  toolpath up to date, 2 Around the sleeve, Dynamic Mill: yes
+PASS  toolpath up to date, 3 Bore, rough to 25.0: yes
+PASS  toolpath up to date, 4 Flange top, finish: yes
+PASS  toolpath up to date, 5 Sleeve, finish: yes
+PASS  toolpath up to date, 6 Break edge, sleeve top: yes
+PASS  save job: MK-22b-setup.mcam
+RESULT: all checks passed

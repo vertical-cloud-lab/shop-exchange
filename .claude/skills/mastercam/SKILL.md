@@ -21,7 +21,7 @@ J=$(tools/mastercam/build.sh from-shop/<part>/mastercam/<setup>.csx jaws)    # t
 SPEED=20 tools/mastercam/simulate.sh "$J"                                     # must report the crash
 ```
 
-5. Look at the pictures in `Documents/shop-recordings/shots` and at the finished cut, not only the PASS lines.
+5. **Look at the finished cut.** On Dec 31 a build passed every check, with no collisions, after milling the sleeve off. `simulate.sh` now measures the finished part at the spots on the part script's `// PART-CHECK:` line, so list every feature there.
 6. Reopen the good job, so nobody reviews a crash copy by mistake.
 
 Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, with `log.txt` (the checks) and `parameters.txt` (every value read back). Publish those two and the part's script.
@@ -30,17 +30,29 @@ Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, 
 
 - **Put Z0 on a surface that exists before the first cut and can be probed:** the top of the raw bar, or the parallels. Never the finished face.
 - X0 Y0 is the bar's center, probed from its sides.
+- For a flipped part, use the parallels: set `RawTop = BarZ`, and give the leftover bar as `StockStl`.
 - With Z0 on the raw top, a shorter bar brings every cut closer to the jaws. Set `BarMin`; the script checks clearance for that bar too.
 - Say in the setup sheet where to probe, and with which tool.
 
 ## Choosing values
 
 - Use round inch numbers for leads, stepovers, depths and retracts. The file and the DM-1 library are in inches.
-- Facing: one pass of about 0.038 in. plus 0.010 in. to finish (Michael). Don't face off more than the part needs, and shorten the bar to match.
+- Facing: full depth in equal passes of about 0.040 to 0.050 in., **no thin finishing pass** (Michael: it leaves a better finish). Don't face off more than the part needs.
+- Roughing: **Dynamic Mill or OptiRough** (Michael), full depth, about 10% stepover. Turn on the line/arc filter, which is off by default, or the control can't read the code fast enough. A single trip around a thin wall of stock doesn't need it.
+- Drill before milling slots that the holes run into, since a drill can't cut through an open wall. Spot drill first. Any inch drill size is available (Michael).
 - One-way facing with a 1.3 in. stepover makes three lines across a 3.5 in. bar. Zig-zag always makes an even number, so four. Look at the toolpath picture.
 - Depth cuts are split evenly, so a 0.050 in. limit can come out as 0.035. Choose the total to get the pass you want.
 - `ReverseDirectionOnLastPass` is on by default for facing and turns the last pass around. Turn it off for one-way finishing passes.
 - Select the part's own edges (`OutlineEdges`, `HoleEdge`), not redrawn circles or points.
+
+## Dynamic Mill
+
+The script API can't create one or mark an avoidance region. So set it up once in Mastercam's own pages, then export it with its geometry to `Documents/shop-exchange-setup/mastercam/<setup>-dynamic.mcam-operations` (not to GitHub: it has folder paths in it). `Dynamic()` imports it.
+
+- The bar is the machining region, "From outside". **The part's boss is an avoidance region.** As a second machining region it gets milled away.
+- Never `Commit()` the imported operation: that drops the avoidance region. To change a value, edit the template and export it again.
+- It calculates in the background and only finishes after the script returns, so the checks run off a timer.
+- `page.ps1` sets and reads the fields on any toolpath page.
 
 ## Tools and holders
 
@@ -51,7 +63,7 @@ Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, 
 
 ## Vises and collisions
 
-- Vises are eight blocks on level 120, with assumed sizes until someone measures. A solid isn't checked until it's attached as a fixture: Machine tab > small arrow in the Simulator group > Workholding > Fixtures > add from level > tick the row. `fixture.ps1` does this; the script API can't.
+- The DM-1's vises are two Kurt 3610V, 2.75 in. apart, fixed jaw at the front. They're modeled from Kurt's drawing on level 120. Parallels: 1/2 to 1-1/2 in. in 1/8 in. steps. A solid isn't checked until it's attached as a fixture: Machine tab > small arrow in the Simulator group > Workholding > Fixtures > add from level > tick the row. `fixture.ps1` does this; the script API can't.
 - **"Tool vs. Fixture", shank and shoulder are off by default**, even with Collision Checking on. Tick them: Verify tab > small arrow in the Collision group. `collision-options.ps1` does it.
 - **An empty report proves nothing until a crash test fails.** Run both: `jaws` (raised 11 mm) and `holder` (T6 or the first outline tool, driven too deep).
 - One row in the report can hold two events. `report.ps1` prints both, joined with "+".
@@ -59,9 +71,10 @@ Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, 
 
 ## Script API traps
 
+- `new DrillPoint(arc)` takes the hole size from the arc and ignores `CircleDiameter`. Draw a circle of the size you want.
 - `#load` doesn't compile in the NET-Script Editor. `build.sh` joins the files instead.
 - `GetOperationExtents` and `ConvertToViewCoordinates` turn points into the plane's directions but leave out its origin. Subtract the origin.
-- Tie the stock to the setup plane (`StockPlaneID`), or Verify puts it on the wrong side of a flipped part.
+- Tie the stock to the setup plane (`StockPlaneID`), or Verify puts it on the wrong side of a flipped part. `StockOrigin` also leaves out the plane's origin, so add it. Until Dec 31 the bar sat one facing depth too low, and facing cut air with an empty report.
 - `CreateRectangleWithFillets` keeps the sharp corners, which breaks the chain.
 - `RectangularBoundingBox` also counts other visible solids. Hide them before measuring one.
 
