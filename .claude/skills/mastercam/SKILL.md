@@ -18,7 +18,7 @@ The script makes ordinary Mastercam operations in an ordinary `.mcam` file. Peop
 J=$(tools/mastercam/build.sh from-shop/<part>/mastercam/<setup>.csx)         # joins the shared code and the part
 tools/mastercam/simulate.sh "$J"                                             # build, vises, save, Verify, report
 J=$(tools/mastercam/build.sh from-shop/<part>/mastercam/<setup>.csx jaws)    # then again with: holder
-SPEED=6 tools/mastercam/simulate.sh "$J"                                     # must report the crash
+SPEED=20 tools/mastercam/simulate.sh "$J"                                     # must report the crash
 ```
 
 5. Look at the pictures in `Documents/shop-recordings/shots` and at the finished cut, not only the PASS lines.
@@ -36,6 +36,8 @@ Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, 
 ## Choosing values
 
 - Use round inch numbers for leads, stepovers, depths and retracts. The file and the DM-1 library are in inches.
+- Facing: one pass of about 0.038 in. plus 0.010 in. to finish (Michael). Don't face off more than the part needs, and shorten the bar to match.
+- One-way facing with a 1.3 in. stepover makes three lines across a 3.5 in. bar. Zig-zag always makes an even number, so four. Look at the toolpath picture.
 - Depth cuts are split evenly, so a 0.050 in. limit can come out as 0.035. Choose the total to get the pass you want.
 - `ReverseDirectionOnLastPass` is on by default for facing and turns the last pass around. Turn it off for one-way finishing passes.
 - Select the part's own edges (`OutlineEdges`, `HoleEdge`), not redrawn circles or points.
@@ -43,6 +45,7 @@ Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, 
 ## Tools and holders
 
 - The script reads a copy of `_HAAS DM-1 TOOLING.tooldb` and adds each tool with its holder and stick-out. It fails if one differs from the plan.
+- Michael: tools on the shop's DM-1 list (`to-shop/shop-info/cnc-tool-numbers.md`) are already in the machine. Ask Michael for anything else.
 - Look a holder up by the tool's slot. `ToolHolder.GetMillHolderFromOperation` returns the last tool's holder for every operation.
 - Stick-out can't be set shorter than the tool's shoulder length.
 
@@ -64,9 +67,9 @@ Each run gets its own folder in `Documents/shop-exchange-setup/mastercam/runs`, 
 
 ## Clicks that tend to miss
 
-- The clicks need Mastercam maximized on the main monitor at 1920 x 1200, and nobody using the mouse.
+- The clicks need Mastercam maximized on the main monitor at 1920 x 1200, and nobody using the mouse. Say so in chat first, and check that no other window covers it. If someone starts using the screen, stop the recording.
 - The small corner arrows on the ribbon need a slow press (move, wait, press, wait, release).
 - Everything opens more slowly while recording. Wait for the button to be enabled, not for a fixed time.
 - Canceling the Machine Group Setup panel after a change leaves an "Are you sure?" prompt open behind it.
-- The save prompt before a new job is declined only for files under `runs`. If the title has a `*` and a person may have changed something, save a copy first.
+- The save prompt before a new job is declined only for files under `runs`. If the title has a `*`, run `keep-open-job.csx` first: it saves a copy and its parameters, to compare with the last build.
 - Title bars and file dialogs show the login's path. Crop or cut them from public clips.

@@ -1,0 +1,9 @@
+Voice-over notes, timed to MK-22b-setup-A-one-facing-pass.mp4
+
+0:00.0  Michael didn't want to waste an eighth of an inch off the top of the bar. So the face now comes off in one pass of 38 thousandths, and then 10 to finish.
+0:10.0  The face mill makes three lines across the bar, all in the same direction. The zig-zag version always made four, with less of the cutter working.
+0:20.0  By hand estimate, this pushes on the bar with about 50 pounds at its peak. Even a light vise clamp should hold around 600.
+0:34.0  Everything else is the same as before, just 60 thousandths higher. So the bar can be a sixteenth of an inch shorter too.
+0:56.0  Verify reaches the last move, and the collision report is empty.
+1:05.0  Here the jaws are raised on purpose, and Verify catches it.
+1:17.0  And here the holder is driven down into the bar, and the report names it. The vise sizes are still guesses, so measure the real ones before anything gets cut.

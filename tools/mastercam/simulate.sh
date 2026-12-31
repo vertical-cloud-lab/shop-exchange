@@ -25,7 +25,7 @@ fi
 o=$(P verify -OpenOnly); echo "$o" | grep -q 'Simulator open' || { echo "$o"; die "opening Verify"; }
 o=$(P collision-options); [ "$(echo "$o" | grep -c ' On')" = 5 ] || { echo "$o"; die "collision options"; }
 mark "collision boxes ticked, Verify starts"
-o=$(P verify -Speed "${SPEED:-2}" -Max 90 | tail -1); echo "$o"
+o=$(P verify -Speed "${SPEED:-14}" -Max 150 | tail -1); echo "$o"
 echo "$o" | grep -qE 'progress ([0-9]+) of \1$' || die "Verify didn't reach the end"
 mark "Verify done"
 o=$(P report); echo "$o"; n=$(echo "$o" | sed -n 's/^report rows: \([0-9]*\).*/\1/p' | head -1)

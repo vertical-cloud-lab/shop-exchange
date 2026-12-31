@@ -87,7 +87,9 @@ public abstract class MillSetup
     {
         Crash = crash;
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        var source = System.IO.Path.Combine(docs, "shop-exchange", "to-shop", "parts", Part + ".step");
+        // The part's own folder has the newest drawing; to-shop/parts is the general set.
+        var source = System.IO.Path.Combine(docs, "shop-exchange", "to-shop", Part, Part + ".step");
+        if (!System.IO.File.Exists(source)) source = System.IO.Path.Combine(docs, "shop-exchange", "to-shop", "parts", Part + ".step");
         if (!System.IO.File.Exists(source)) { DialogManager.Error("File not found: " + source, "Setup script"); return; }
         if (!FileManager.New(true)) return;             // asks to save whatever was open; Cancel stops here
         outDir = System.IO.Path.Combine(docs, "shop-exchange-setup", "mastercam", "runs",
@@ -385,7 +387,7 @@ public abstract class MillSetup
             var op = new FacingOperation();
             Common(op, name, tool, top, depth, rpm, ipm);
             op.CutParams.CutStyle = style;
-            op.CutParams.MaxStepover = Mm(1.2 * In);
+            op.CutParams.MaxStepover = Mm(1.3 * In);               // three lines across a 3.5 in bar with a 2 in cutter, if one-way: zig-zag makes four
             op.CutParams.ClimbCut = true;
             // Finishing passes all run the same way, so the face stays flat. Mastercam's default turns the last one around.
             if (style == FacingCutStyle.OneWay) op.CutParams.ReverseDirectionOnLastPass = false;
